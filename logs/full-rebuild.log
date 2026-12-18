@@ -1,0 +1,66 @@
+GAMBIT FULL REBUILD
+Fri Dec 18 16:54:15 UTC 2026
+
+========== DESKTOP BUILD ==========
+
+GAMBIT DESKTOP BUILD
+------------------------------
+SKIP: Engine/Cpp/Core/EngineConfig.cpp
+SKIP: Engine/Cpp/Core/Engine.cpp
+SKIP: Engine/Cpp/Core/PerformanceMonitor.cpp
+SKIP: Engine/Cpp/Gameplay/Player.cpp
+SKIP: Engine/Cpp/Save/SaveSystem.cpp
+SKIP: Engine/Cpp/Graphics/Renderer.cpp
+SKIP: Desktop/main.cpp
+
+LINKING GAMBIT...
+/usr/bin/ld: /workspaces/Gambit-v0.1/build-smart/desktop/objects/Renderer.o: in function `Gambit::(anonymous namespace)::compileShader(unsigned int, char const*)':
+Renderer.cpp:(.text+0x884): undefined reference to `glCreateShader'
+/usr/bin/ld: Renderer.cpp:(.text+0x8a8): undefined reference to `glShaderSource'
+/usr/bin/ld: Renderer.cpp:(.text+0x8b5): undefined reference to `glCompileShader'
+/usr/bin/ld: Renderer.cpp:(.text+0x8d8): undefined reference to `glGetShaderiv'
+/usr/bin/ld: Renderer.cpp:(.text+0x91e): undefined reference to `glGetShaderInfoLog'
+/usr/bin/ld: Renderer.cpp:(.text+0x966): undefined reference to `glDeleteShader'
+/usr/bin/ld: /workspaces/Gambit-v0.1/build-smart/desktop/objects/Renderer.o: in function `Gambit::Renderer::createProgram()':
+Renderer.cpp:(.text+0xa20): undefined reference to `glCreateProgram'
+/usr/bin/ld: Renderer.cpp:(.text+0xa43): undefined reference to `glAttachShader'
+/usr/bin/ld: Renderer.cpp:(.text+0xa5c): undefined reference to `glAttachShader'
+/usr/bin/ld: Renderer.cpp:(.text+0xa79): undefined reference to `glBindAttribLocation'
+/usr/bin/ld: Renderer.cpp:(.text+0xa96): undefined reference to `glBindAttribLocation'
+/usr/bin/ld: Renderer.cpp:(.text+0xaa7): undefined reference to `glLinkProgram'
+/usr/bin/ld: Renderer.cpp:(.text+0xab4): undefined reference to `glDeleteShader'
+/usr/bin/ld: Renderer.cpp:(.text+0xac1): undefined reference to `glDeleteShader'
+/usr/bin/ld: Renderer.cpp:(.text+0xae8): undefined reference to `glGetProgramiv'
+/usr/bin/ld: Renderer.cpp:(.text+0xb2e): undefined reference to `glGetProgramInfoLog'
+/usr/bin/ld: Renderer.cpp:(.text+0xb8b): undefined reference to `glGetAttribLocation'
+/usr/bin/ld: Renderer.cpp:(.text+0xbb0): undefined reference to `glGetAttribLocation'
+/usr/bin/ld: Renderer.cpp:(.text+0xbd5): undefined reference to `glGetUniformLocation'
+/usr/bin/ld: /workspaces/Gambit-v0.1/build-smart/desktop/objects/Renderer.o: in function `Gambit::Renderer::loadModel(char const*, Gambit::Renderer::RenderModel&)':
+Renderer.cpp:(.text+0x11b9): undefined reference to `glGenBuffers'
+/usr/bin/ld: Renderer.cpp:(.text+0x11ce): undefined reference to `glBindBuffer'
+/usr/bin/ld: Renderer.cpp:(.text+0x1214): undefined reference to `glBufferData'
+/usr/bin/ld: /workspaces/Gambit-v0.1/build-smart/desktop/objects/Renderer.o: in function `Gambit::Renderer::initialize(char const*, int, int)':
+Renderer.cpp:(.text+0x1686): undefined reference to `glEnable'
+/usr/bin/ld: Renderer.cpp:(.text+0x1690): undefined reference to `glDepthFunc'
+/usr/bin/ld: Renderer.cpp:(.text+0x169a): undefined reference to `glDisable'
+/usr/bin/ld: /workspaces/Gambit-v0.1/build-smart/desktop/objects/Renderer.o: in function `Gambit::Renderer::drawModel(Gambit::Renderer::RenderModel const&, float const*)':
+Renderer.cpp:(.text+0x2074): undefined reference to `glUniformMatrix4fv'
+/usr/bin/ld: Renderer.cpp:(.text+0x2089): undefined reference to `glBindBuffer'
+/usr/bin/ld: Renderer.cpp:(.text+0x209a): undefined reference to `glEnableVertexAttribArray'
+/usr/bin/ld: Renderer.cpp:(.text+0x20ab): undefined reference to `glEnableVertexAttribArray'
+/usr/bin/ld: Renderer.cpp:(.text+0x20d7): undefined reference to `glVertexAttribPointer'
+/usr/bin/ld: Renderer.cpp:(.text+0x2103): undefined reference to `glVertexAttribPointer'
+/usr/bin/ld: Renderer.cpp:(.text+0x211e): undefined reference to `glDrawArrays'
+/usr/bin/ld: /workspaces/Gambit-v0.1/build-smart/desktop/objects/Renderer.o: in function `Gambit::Renderer::render()':
+Renderer.cpp:(.text+0x247e): undefined reference to `glViewport'
+/usr/bin/ld: Renderer.cpp:(.text+0x24a5): undefined reference to `glClearColor'
+/usr/bin/ld: Renderer.cpp:(.text+0x24af): undefined reference to `glClear'
+/usr/bin/ld: Renderer.cpp:(.text+0x24c0): undefined reference to `glUseProgram'
+/usr/bin/ld: /workspaces/Gambit-v0.1/build-smart/desktop/objects/Renderer.o: in function `Gambit::Renderer::shutdown()':
+Renderer.cpp:(.text+0x2dbd): undefined reference to `glDeleteBuffers'
+/usr/bin/ld: Renderer.cpp:(.text+0x2ddd): undefined reference to `glDeleteBuffers'
+/usr/bin/ld: Renderer.cpp:(.text+0x2e36): undefined reference to `glDeleteBuffers'
+/usr/bin/ld: Renderer.cpp:(.text+0x2e85): undefined reference to `glDeleteProgram'
+collect2: error: ld returned 1 exit status
+ERROR: Linking failed.
+DESKTOP BUILD EXIT CODE: 1

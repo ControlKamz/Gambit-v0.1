@@ -188,8 +188,20 @@ def compile_target(mode, check_only=False):
             "-sWASM=1",
             "-sFORCE_FILESYSTEM=1",
             "-sEXPORTED_RUNTIME_METHODS=callMain",
-            "--preload-file",
-            str(ROOT / "Assets" / "Models" / "converted") + "@/Assets/Models",
+        ])
+
+        converted_assets = ROOT / "Assets" / "Models" / "converted"
+        if converted_assets.is_dir() and any(
+            item.is_file() for item in converted_assets.rglob("*")
+        ):
+            link_command.extend([
+                "--preload-file",
+                str(converted_assets) + "@/Assets/Models",
+            ])
+        else:
+            print("INFO: No converted models found; skipping model preload.")
+
+        link_command.extend([
             "--shell-file",
             str(ROOT / "Browser" / "shell.html"),
         ])
@@ -200,6 +212,18 @@ def compile_target(mode, check_only=False):
     if result.returncode != 0:
         print("ERROR: Linking failed.")
         return False
+
+    if mode == "browser":
+        # ASSET VIEWER BUILD COPY: publish the generated GLB beside the web build.
+        generated_map = ROOT / "Assets" / "Generated" / "Eldoria_AssetForge.glb"
+        public_map = ROOT / "build-web" / "Assets" / "Generated" / generated_map.name
+
+        if generated_map.is_file():
+            public_map.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(generated_map, public_map)
+            print(f"ASSET VIEWER MAP COPIED: {public_map}")
+        else:
+            print("WARNING: Generated Eldoria GLB not found; Asset Viewer will not have a map.")
 
     print(f"\nBUILD SUCCESSFUL: {target['output']}")
     return True

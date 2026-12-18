@@ -1,0 +1,23 @@
+build/
+build-*/
+*.o
+*.a
+*.so
+*.dll
+*.exe
+*.wasm
+*.data
+*.html
+*.js
+.DS_Store
+
+# Keep source HTML files in Git
+!Browser/shell.html
+!Website/index.html
+
+# Python generated files
+__pycache__/
+*.py[cod]
+
+# Backup files
+*.bak

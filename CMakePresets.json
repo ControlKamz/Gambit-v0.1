@@ -1,0 +1,22 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "desktop-fast",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build-fast/desktop",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_COMPILER_LAUNCHER": "ccache",
+        "CMAKE_CXX_COMPILER_LAUNCHER": "ccache"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "desktop-fast",
+      "configurePreset": "desktop-fast",
+      "jobs": 2
+    }
+  ]
+}

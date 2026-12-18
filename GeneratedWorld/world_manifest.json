@@ -1,0 +1,15 @@
+{
+  "name": "GAMBIT Original Kingdom",
+  "generator": "GAMBIT WorldForge",
+  "version": 1,
+  "world_width": 4000,
+  "world_depth": 4000,
+  "terrain_resolution": 256,
+  "regions": [
+    {"name":"Royal Capital","type":"capital","x":2000,"z":2000,"radius":500},
+    {"name":"Village","type":"village","x":800,"z":2000,"radius":300},
+    {"name":"Wildlands","type":"forest","x":2000,"z":800,"radius":650},
+    {"name":"Forgotten Ruins","type":"ruins","x":3200,"z":2000,"radius":350},
+    {"name":"Frontier","type":"frontier","x":2000,"z":3300,"radius":400}
+  ]
+}

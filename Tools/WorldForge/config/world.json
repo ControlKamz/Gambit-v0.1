@@ -1,0 +1,44 @@
+{
+    "name": "GAMBIT Original Kingdom",
+    "seed": 20261225,
+    "world_width": 4000,
+    "world_depth": 4000,
+    "terrain_resolution": 256,
+    "regions": [
+        {
+            "name": "Royal Capital",
+            "x": 2000,
+            "z": 2000,
+            "radius": 500,
+            "type": "capital"
+        },
+        {
+            "name": "Village",
+            "x": 800,
+            "z": 2000,
+            "radius": 300,
+            "type": "village"
+        },
+        {
+            "name": "Wildlands",
+            "x": 2000,
+            "z": 800,
+            "radius": 650,
+            "type": "forest"
+        },
+        {
+            "name": "Forgotten Ruins",
+            "x": 3200,
+            "z": 2000,
+            "radius": 350,
+            "type": "ruins"
+        },
+        {
+            "name": "Frontier",
+            "x": 2000,
+            "z": 3300,
+            "radius": 400,
+            "type": "frontier"
+        }
+    ]
+}

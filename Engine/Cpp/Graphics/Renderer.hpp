@@ -2,6 +2,7 @@
 
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_opengles2.h>
+#include <vector>
 
 namespace Gambit {
 
@@ -13,17 +14,38 @@ public:
     void shutdown();
 
 private:
+    struct RenderModel {
+        GLuint buffer = 0;
+        GLsizei vertexCount = 0;
+        float bounds[6] = {};
+    };
+
     bool createProgram();
+    bool loadModel(const char* path, RenderModel& model);
+    void drawModel(const RenderModel& model, const float* modelMatrix);
 
     SDL_Window* window = nullptr;
     SDL_GLContext context = nullptr;
+
     GLuint program = 0;
-    GLuint vertexBuffer = 0;
+
     GLint positionLocation = -1;
     GLint colorLocation = -1;
     GLint matrixLocation = -1;
+
+    RenderModel world;
+    RenderModel player;
+    std::vector<RenderModel> npcs;
+
     bool running = false;
-    float angle = 0.0f;
+
+    float playerX = 0.0f;
+    float playerZ = 0.0f;
+    float playerScale = 1.0f;
+    float worldCenterX = 0.0f;
+    float worldCenterZ = 0.0f;
+    float worldRadius = 15.0f;
+    float worldFloor = 0.0f;
 };
 
 }

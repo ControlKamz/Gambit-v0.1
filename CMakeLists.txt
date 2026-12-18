@@ -15,6 +15,7 @@ add_library(gambit_engine
     Engine/Cpp/Core/Engine.cpp
     Engine/Cpp/Core/PerformanceMonitor.cpp
     Engine/Cpp/Gameplay/Player.cpp
+    Engine/Cpp/Save/SaveSystem.cpp
     Engine/Cpp/Graphics/Renderer.cpp
 )
 

@@ -1,0 +1,1634 @@
+
+
+===== 1. WEB BUILD OUTPUT (are all files present and in sync?) =====
+$ ls -la --time-style=full-iso build-web/
+total 2288
+drwxrwxrwx+  3 codespace codespace   4096 2026-12-18 11:32:15.032469460 +0000 .
+drwxrwxrwx+ 14 codespace root        4096 2026-12-18 12:32:33.507859093 +0000 ..
+-rw-rw-rw-   1 codespace codespace 997380 2026-12-18 11:32:14.288469512 +0000 gambit.data
+-rw-rw-rw-   1 codespace codespace   4461 2026-12-18 11:32:15.242469446 +0000 gambit.html
+-rw-r--rw-   1 codespace codespace 491564 2026-12-18 11:32:15.041469460 +0000 gambit.js
+-rwxrwxrwx   1 codespace codespace 823703 2026-12-18 11:32:15.031469460 +0000 gambit.wasm
+drwxrwxrwx+  2 codespace codespace   4096 2026-12-17 22:44:42.676845430 +0000 objects
+
+$ file build-web/gambit.wasm
+build-web/gambit.wasm: WebAssembly (wasm) binary module version 0x1 (MVP)
+
+$ head -c 8 build-web/gambit.wasm | xxd
+00000000: 0061 736d 0100 0000                      .asm....
+
+$ wc -c build-web/gambit.js build-web/gambit.wasm build-web/gambit.data build-web/gambit.html
+ 491564 build-web/gambit.js
+ 823703 build-web/gambit.wasm
+ 997380 build-web/gambit.data
+   4461 build-web/gambit.html
+2317108 total
+
+
+
+===== 2. WHERE DOES THE 'COULD NOT START' MESSAGE COME FROM? =====
+$ grep -rn "could not start" --include=*.html --include=*.js --include=*.cpp --include=*.hpp --include=*.py . 2>/dev/null | grep -v "^./build" | head -20
+./Browser/shell.html:139:    <p>GAMBIT could not start. Please refresh the page and try again.</p>
+
+
+
+===== 3. SHELL.HTML / HTML LOADER (startup + error handling) =====
+$ cat Browser/shell.html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GAMBIT</title>
+
+<style>
+* { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #070b14;
+    color: #f4f6ff;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+#launch {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    background:
+        radial-gradient(ellipse at 50% 65%, #263b57 0%, transparent 48%),
+        linear-gradient(145deg, #080d19, #111c2d 55%, #080b13);
+}
+
+.brand {
+    font-size: clamp(56px, 12vw, 112px);
+    font-weight: 900;
+    letter-spacing: 0.18em;
+    margin-left: 0.18em;
+    text-shadow: 0 8px 40px #000;
+}
+
+.tagline {
+    color: #9eabc2;
+    letter-spacing: 0.42em;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+#play {
+    margin-top: 54px;
+    min-width: 210px;
+    padding: 17px 38px;
+    border: 1px solid #d5e3ff;
+    background: #e7efff;
+    color: #101827;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 0.22em;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#play:hover:enabled {
+    background: white;
+    transform: scale(1.04);
+}
+
+#play:disabled {
+    opacity: 0.45;
+    cursor: wait;
+}
+
+#loading {
+    margin-top: 22px;
+    color: #9eabc2;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+}
+
+#game {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #000;
+}
+
+#canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    outline: none;
+}
+
+#fullscreen {
+    position: absolute;
+    right: 18px;
+    top: 18px;
+    padding: 11px 16px;
+    border: 1px solid #ffffff55;
+    background: #101827cc;
+    color: white;
+    cursor: pointer;
+}
+
+#error {
+    display: none;
+    position: fixed;
+    inset: 0;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 30px;
+    background: #090d17;
+}
+
+#error h1 { letter-spacing: 0.2em; }
+#error p { color: #aab5c8; }
+</style>
+</head>
+
+<body>
+
+<div id="launch">
+    <div class="brand">GAMBIT</div>
+    <div class="tagline">ENTER THE WORLD</div>
+    <button id="play" disabled>LOADING...</button>
+    <div id="loading">Preparing your adventure</div>
+</div>
+
+<div id="game">
+    <canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
+    <button id="fullscreen">FULLSCREEN</button>
+</div>
+
+<div id="error">
+    <h1>GAMBIT</h1>
+    <p>GAMBIT could not start. Please refresh the page and try again.</p>
+    <button onclick="location.reload()">RETRY</button>
+</div>
+
+<script>
+var Module = {
+    noInitialRun: true,
+    noExitRuntime: true,
+    canvas: document.getElementById("canvas"),
+
+    print: function() {},
+
+    printErr: function() {},
+
+    setStatus: function(message) {
+        if (message) {
+            document.getElementById("loading").textContent = message;
+        }
+    },
+
+    monitorRunDependencies: function(left) {
+        document.getElementById("loading").textContent =
+            left > 0 ? "Loading game files..." : "Preparing game...";
+    },
+
+    onRuntimeInitialized: function() {
+        document.getElementById("play").disabled = false;
+        document.getElementById("play").textContent = "PLAY";
+        document.getElementById("loading").textContent = "Ready";
+        window.gambitReady = true;
+    },
+
+    onAbort: function() {
+        showGambitError();
+    }
+};
+
+function showGambitError() {
+    document.getElementById("launch").style.display = "none";
+    document.getElementById("game").style.display = "none";
+    document.getElementById("error").style.display = "flex";
+}
+
+document.getElementById("play").addEventListener("click", function() {
+    if (!window.gambitReady) return;
+
+    this.disabled = true;
+    document.getElementById("launch").style.display = "none";
+    document.getElementById("game").style.display = "block";
+
+    try {
+        Module.callMain([]);
+        Module.canvas.focus();
+    } catch (error) {
+        showGambitError();
+    }
+});
+
+document.getElementById("fullscreen").addEventListener("click", function() {
+    var canvas = document.getElementById("canvas");
+
+    if (canvas.requestFullscreen) {
+        canvas.requestFullscreen();
+    }
+});
+</script>
+
+{{{ SCRIPT }}}
+
+</body>
+</html>
+
+
+
+===== 4. BROWSER ENTRYPOINT =====
+$ cat Browser/main.cpp
+#include "Graphics/Renderer.hpp"
+
+#include <iostream>
+
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+
+static Gambit::Renderer renderer;
+
+void gameLoop() {
+    if (!renderer.processEvents()) {
+        emscripten_cancel_main_loop();
+        renderer.shutdown();
+        return;
+    }
+
+    renderer.render();
+}
+
+int main() {
+    if (!renderer.initialize("GAMBIT", 800, 600)) {
+        std::cerr << "Could not initialize GAMBIT.\n";
+        return 1;
+    }
+
+    emscripten_set_main_loop(gameLoop, 0, 1);
+    return 0;
+}
+
+#else
+
+int main() {
+    Gambit::Renderer renderer;
+
+    if (!renderer.initialize("GAMBIT", 800, 600)) {
+        return 1;
+    }
+
+    while (renderer.processEvents()) {
+        renderer.render();
+        SDL_Delay(16);
+    }
+
+    renderer.shutdown();
+    return 0;
+}
+
+#endif
+
+
+
+===== 5. RENDERER CHANGES (uncommitted, likely suspect) =====
+$ git diff --stat
+ CMakeLists.txt                    |   1 +
+ Engine/Cpp/Graphics/Renderer.cpp  | 737 +++++++++++++++++++++++++-------------
+ Engine/Cpp/Graphics/Renderer.hpp  |  26 +-
+ Tools/BuildSystem/gambit_build.py |   4 +
+ 4 files changed, 525 insertions(+), 243 deletions(-)
+
+$ git diff Engine/Cpp/Graphics/Renderer.hpp
+diff --git a/Engine/Cpp/Graphics/Renderer.hpp b/Engine/Cpp/Graphics/Renderer.hpp
+index 75b1bcf..45eac68 100644
+--- a/Engine/Cpp/Graphics/Renderer.hpp
++++ b/Engine/Cpp/Graphics/Renderer.hpp
+@@ -2,6 +2,7 @@
+ 
+ #include <SDL2/SDL.h>
+ #include <SDL2/SDL_opengles2.h>
++#include <vector>
+ 
+ namespace Gambit {
+ 
+@@ -13,17 +14,38 @@ public:
+     void shutdown();
+ 
+ private:
++    struct RenderModel {
++        GLuint buffer = 0;
++        GLsizei vertexCount = 0;
++        float bounds[6] = {};
++    };
++
+     bool createProgram();
++    bool loadModel(const char* path, RenderModel& model);
++    void drawModel(const RenderModel& model, const float* modelMatrix);
+ 
+     SDL_Window* window = nullptr;
+     SDL_GLContext context = nullptr;
++
+     GLuint program = 0;
+-    GLuint vertexBuffer = 0;
++
+     GLint positionLocation = -1;
+     GLint colorLocation = -1;
+     GLint matrixLocation = -1;
++
++    RenderModel world;
++    RenderModel player;
++    std::vector<RenderModel> npcs;
++
+     bool running = false;
+-    float angle = 0.0f;
++
++    float playerX = 0.0f;
++    float playerZ = 0.0f;
++    float playerScale = 1.0f;
++    float worldCenterX = 0.0f;
++    float worldCenterZ = 0.0f;
++    float worldRadius = 15.0f;
++    float worldFloor = 0.0f;
+ };
+ 
+ }
+
+$ git diff Engine/Cpp/Graphics/Renderer.cpp | head -300
+diff --git a/Engine/Cpp/Graphics/Renderer.cpp b/Engine/Cpp/Graphics/Renderer.cpp
+index 2941626..644fecc 100644
+--- a/Engine/Cpp/Graphics/Renderer.cpp
++++ b/Engine/Cpp/Graphics/Renderer.cpp
+@@ -1,329 +1,584 @@
+ #include "Graphics/Renderer.hpp"
+ 
++#include <algorithm>
+ #include <cmath>
+-#include <cstring>
++#include <cstdint>
++#include <cstdio>
++#include <fstream>
+ #include <iostream>
++#include <string>
++#include <vector>
+ 
+ namespace Gambit {
+-namespace {
+-
+-const char* vertexShader = R"(
+-attribute vec3 aPosition;
+-attribute vec3 aColor;
+-uniform mat4 uMVP;
+-varying vec3 vColor;
+-
+-void main() {
+-    gl_Position = uMVP * vec4(aPosition, 1.0);
+-    vColor = aColor;
+-}
+-)";
+-
+-const char* fragmentShader = R"(
+-precision mediump float;
+-varying vec3 vColor;
+ 
+-void main() {
+-    gl_FragColor = vec4(vColor, 1.0);
+-}
+-)";
++namespace {
+ 
+ struct Vertex {
+     float x, y, z;
+     float r, g, b;
+ };
+ 
+-const Vertex ground[] = {
+-    {-12,0,-12, 0.12f,0.22f,0.17f},
+-    { 12,0,-12, 0.12f,0.22f,0.17f},
+-    { 12,0, 12, 0.12f,0.22f,0.17f},
+-    {-12,0,-12, 0.12f,0.22f,0.17f},
+-    { 12,0, 12, 0.12f,0.22f,0.17f},
+-    {-12,0, 12, 0.12f,0.22f,0.17f}
+-};
++float dot3(const float* a, const float* b) {
++    return a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
++}
+ 
+-const Vertex cube[] = {
+-    // Front
+-    {-0.5f,-0.5f, 0.5f, 0.1f,0.5f,0.9f},
+-    { 0.5f,-0.5f, 0.5f, 0.1f,0.5f,0.9f},
+-    { 0.5f, 0.5f, 0.5f, 0.2f,0.7f,1.0f},
+-    {-0.5f,-0.5f, 0.5f, 0.1f,0.5f,0.9f},
+-    { 0.5f, 0.5f, 0.5f, 0.2f,0.7f,1.0f},
+-    {-0.5f, 0.5f, 0.5f, 0.2f,0.7f,1.0f},
+-
+-    // Back
+-    { 0.5f,-0.5f,-0.5f, 0.05f,0.3f,0.65f},
+-    {-0.5f,-0.5f,-0.5f, 0.05f,0.3f,0.65f},
+-    {-0.5f, 0.5f,-0.5f, 0.1f,0.4f,0.8f},
+-    { 0.5f,-0.5f,-0.5f, 0.05f,0.3f,0.65f},
+-    {-0.5f, 0.5f,-0.5f, 0.1f,0.4f,0.8f},
+-    { 0.5f, 0.5f,-0.5f, 0.1f,0.4f,0.8f},
+-
+-    // Left
+-    {-0.5f,-0.5f,-0.5f, 0.08f,0.4f,0.75f},
+-    {-0.5f,-0.5f, 0.5f, 0.08f,0.4f,0.75f},
+-    {-0.5f, 0.5f, 0.5f, 0.15f,0.6f,0.9f},
+-    {-0.5f,-0.5f,-0.5f, 0.08f,0.4f,0.75f},
+-    {-0.5f, 0.5f, 0.5f, 0.15f,0.6f,0.9f},
+-    {-0.5f, 0.5f,-0.5f, 0.15f,0.6f,0.9f},
+-
+-    // Right
+-    {0.5f,-0.5f, 0.5f, 0.08f,0.35f,0.7f},
+-    {0.5f,-0.5f,-0.5f, 0.08f,0.35f,0.7f},
+-    {0.5f, 0.5f,-0.5f, 0.15f,0.5f,0.85f},
+-    {0.5f,-0.5f, 0.5f, 0.08f,0.35f,0.7f},
+-    {0.5f, 0.5f,-0.5f, 0.15f,0.5f,0.85f},
+-    {0.5f, 0.5f, 0.5f, 0.15f,0.5f,0.85f},
+-
+-    // Top
+-    {-0.5f,0.5f, 0.5f, 0.3f,0.75f,1.0f},
+-    { 0.5f,0.5f, 0.5f, 0.3f,0.75f,1.0f},
+-    { 0.5f,0.5f,-0.5f, 0.2f,0.6f,0.9f},
+-    {-0.5f,0.5f, 0.5f, 0.3f,0.75f,1.0f},
+-    { 0.5f,0.5f,-0.5f, 0.2f,0.6f,0.9f},
+-    {-0.5f,0.5f,-0.5f, 0.2f,0.6f,0.9f},
+-
+-    // Bottom
+-    {-0.5f,-0.5f,-0.5f, 0.04f,0.2f,0.4f},
+-    { 0.5f,-0.5f,-0.5f, 0.04f,0.2f,0.4f},
+-    { 0.5f,-0.5f, 0.5f, 0.04f,0.2f,0.4f},
+-    {-0.5f,-0.5f,-0.5f, 0.04f,0.2f,0.4f},
+-    { 0.5f,-0.5f, 0.5f, 0.04f,0.2f,0.4f},
+-    {-0.5f,-0.5f, 0.5f, 0.04f,0.2f,0.4f}
+-};
++void cross3(const float* a, const float* b, float* out) {
++    out[0] = a[1]*b[2] - a[2]*b[1];
++    out[1] = a[2]*b[0] - a[0]*b[2];
++    out[2] = a[0]*b[1] - a[1]*b[0];
++}
++
++void normalize3(float* v) {
++    float length = std::sqrt(dot3(v, v));
++    if (length > 0.00001f) {
++        v[0] /= length;
++        v[1] /= length;
++        v[2] /= length;
++    }
++}
++
++void identity(float* m) {
++    for (int i = 0; i < 16; ++i) m[i] = 0.0f;
++    m[0] = m[5] = m[10] = m[15] = 1.0f;
++}
+ 
+ void multiply(const float* a, const float* b, float* out) {
+-    float result[16]{};
+-    for (int col = 0; col < 4; ++col)
+-        for (int row = 0; row < 4; ++row)
+-            for (int k = 0; k < 4; ++k)
+-                result[col*4+row] += a[k*4+row] * b[col*4+k];
++    float result[16] = {};
++
++    for (int c = 0; c < 4; ++c) {
++        for (int r = 0; r < 4; ++r) {
++            for (int k = 0; k < 4; ++k) {
++                result[c*4+r] += a[k*4+r] * b[c*4+k];
++            }
++        }
++    }
++
+     for (int i = 0; i < 16; ++i) out[i] = result[i];
+ }
+ 
+-void perspective(float* m, float aspect) {
+-    for (int i=0;i<16;++i) m[i]=0;
+-    const float f = 1.0f / std::tan(45.0f * 3.14159265f / 360.0f);
+-    m[0]=f/aspect;
+-    m[5]=f;
+-    m[10]=-(100.0f+0.1f)/(100.0f-0.1f);
+-    m[11]=-1;
+-    m[14]=-(2.0f*100.0f*0.1f)/(100.0f-0.1f);
++void perspective(float* m, float fov, float aspect, float nearPlane, float farPlane) {
++    for (int i = 0; i < 16; ++i) m[i] = 0.0f;
++
++    float f = 1.0f / std::tan(fov * 0.5f);
++
++    m[0] = f / aspect;
++    m[5] = f;
++    m[10] = (farPlane + nearPlane) / (nearPlane - farPlane);
++    m[11] = -1.0f;
++    m[14] = (2.0f * farPlane * nearPlane) / (nearPlane - farPlane);
+ }
+ 
+-void cameraMatrix(float* m) {
+-    const float eye[3]={4.0f,3.2f,6.0f};
+-    const float target[3]={0.0f,0.7f,0.0f};
++void lookAt(float* m, const float* eye, const float* target) {
++    float forward[3] = {
++        target[0] - eye[0],
++        target[1] - eye[1],
++        target[2] - eye[2]
++    };
++
++    normalize3(forward);
+ 
+-    float z[3]={eye[0]-target[0],eye[1]-target[1],eye[2]-target[2]};
+-    float length=std::sqrt(z[0]*z[0]+z[1]*z[1]+z[2]*z[2]);
+-    for(float& v:z)v/=length;
++    float up[3] = {0.0f, 1.0f, 0.0f};
++    float side[3];
++    cross3(forward, up, side);
++    normalize3(side);
+ 
+-    float x[3]={z[2],0,-z[0]};
+-    length=std::sqrt(x[0]*x[0]+x[2]*x[2]);
+-    for(float& v:x)v/=length;
++    float correctedUp[3];
++    cross3(side, forward, correctedUp);
+ 
+-    float y[3]={
+-        z[1]*x[2]-z[2]*x[1],
+-        z[2]*x[0]-z[0]*x[2],
+-        z[0]*x[1]-z[1]*x[0]
+-    };
++    identity(m);
+ 
+-    const float view[16]={
+-        x[0],y[0],z[0],0,
+-        x[1],y[1],z[1],0,
+-        x[2],y[2],z[2],0,
+-        -(x[0]*eye[0]+x[1]*eye[1]+x[2]*eye[2]),
+-        -(y[0]*eye[0]+y[1]*eye[1]+y[2]*eye[2]),
+-        -(z[0]*eye[0]+z[1]*eye[1]+z[2]*eye[2]),1
+-    };
+-    for(int i=0;i<16;++i)m[i]=view[i];
++    m[0] = side[0];
++    m[1] = correctedUp[0];
++    m[2] = -forward[0];
++
++    m[4] = side[1];
++    m[5] = correctedUp[1];
++    m[6] = -forward[1];
++
++    m[8] = side[2];
++    m[9] = correctedUp[2];
++    m[10] = -forward[2];
++
++    m[12] = -dot3(side, eye);
++    m[13] = -dot3(correctedUp, eye);
++    m[14] = dot3(forward, eye);
++}
++
++void translation(float* m, float x, float y, float z) {
++    identity(m);
++    m[12] = x;
++    m[13] = y;
++    m[14] = z;
++}
++
++void scaleMatrix(float* m, float scale) {
++    identity(m);
++    m[0] = scale;
++    m[5] = scale;
++    m[10] = scale;
++}
++
++void rotationY(float* m, float angle) {
++    identity(m);
++    float c = std::cos(angle);
++    float s = std::sin(angle);
++
++    m[0] = c;
++    m[2] = -s;
++    m[8] = s;
++    m[10] = c;
+ }
+ 
+-GLuint compileShader(GLenum type,const char* source) {
+-    GLuint shader=glCreateShader(type);
+-    glShaderSource(shader,1,&source,nullptr);
++GLuint compileShader(GLenum type, const char* source) {
++    GLuint shader = glCreateShader(type);
++    glShaderSource(shader, 1, &source, nullptr);
+     glCompileShader(shader);
+-    GLint ok=0;
+-    glGetShaderiv(shader,GL_COMPILE_STATUS,&ok);
+-    if(!ok) {
+-        char log[1024]{};
+-        glGetShaderInfoLog(shader,sizeof(log),nullptr,log);
+-        std::cerr<<"Shader error: "<<log<<'\n';
++
++    GLint success = 0;
++    glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
++
++    if (!success) {
++        char log[2048] = {};
++        glGetShaderInfoLog(shader, sizeof(log), nullptr, log);
++        std::cerr << "Shader compilation failed: " << log << '\n';
+         glDeleteShader(shader);
+         return 0;
+     }
++
+     return shader;
+ }
+ 
+ }
+ 
+ bool Renderer::createProgram() {
+-    GLuint vs=compileShader(GL_VERTEX_SHADER,vertexShader);
+-    GLuint fs=compileShader(GL_FRAGMENT_SHADER,fragmentShader);
+-    if(!vs||!fs)return false;
+-
+-    program=glCreateProgram();
+-    glAttachShader(program,vs);
+-    glAttachShader(program,fs);
+-    glBindAttribLocation(program,0,"aPosition");
+-    glBindAttribLocation(program,1,"aColor");
++    const char* vertexShaderSource =
++        "attribute vec3 aPosition;\n"
++        "attribute vec3 aColor;\n"
++        "uniform mat4 uMVP;\n"
++        "varying vec3 vColor;\n"
++        "void main() {\n"
++        "    gl_Position = uMVP * vec4(aPosition, 1.0);\n"
++        "    vColor = aColor;\n"
++        "}\n";
+
+
+
+===== 6. WEBGL / CONTEXT / SHADER INIT CODE =====
+$ grep -rnE "emscripten_webgl|EGL|glCreateShader|glCompileShader|glGetShaderiv|glGetProgramiv|webgl|WebGL|GLES|glfw|SDL_" Engine Browser --include=*.cpp --include=*.hpp --include=*.c --include=*.h 2>/dev/null | head -60
+Engine/Cpp/Graphics/Renderer.hpp:4:#include <SDL2/SDL_opengles2.h>
+Engine/Cpp/Graphics/Renderer.hpp:27:    SDL_Window* window = nullptr;
+Engine/Cpp/Graphics/Renderer.hpp:28:    SDL_GLContext context = nullptr;
+Engine/Cpp/Graphics/Renderer.cpp:133:    GLuint shader = glCreateShader(type);
+Engine/Cpp/Graphics/Renderer.cpp:135:    glCompileShader(shader);
+Engine/Cpp/Graphics/Renderer.cpp:138:    glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
+Engine/Cpp/Graphics/Renderer.cpp:187:    glGetProgramiv(program, GL_LINK_STATUS, &success);
+Engine/Cpp/Graphics/Renderer.cpp:281:    if (SDL_Init(SDL_INIT_VIDEO) != 0) {
+Engine/Cpp/Graphics/Renderer.cpp:282:        std::cerr << "SDL initialization failed: " << SDL_GetError() << '\n';
+Engine/Cpp/Graphics/Renderer.cpp:286:    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
+Engine/Cpp/Graphics/Renderer.cpp:287:    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 2);
+Engine/Cpp/Graphics/Renderer.cpp:288:    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
+Engine/Cpp/Graphics/Renderer.cpp:289:    SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+Engine/Cpp/Graphics/Renderer.cpp:290:    SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
+Engine/Cpp/Graphics/Renderer.cpp:292:    window = SDL_CreateWindow(
+Engine/Cpp/Graphics/Renderer.cpp:294:        SDL_WINDOWPOS_CENTERED,
+Engine/Cpp/Graphics/Renderer.cpp:295:        SDL_WINDOWPOS_CENTERED,
+Engine/Cpp/Graphics/Renderer.cpp:298:        SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE
+Engine/Cpp/Graphics/Renderer.cpp:302:        std::cerr << "Window creation failed: " << SDL_GetError() << '\n';
+Engine/Cpp/Graphics/Renderer.cpp:306:    context = SDL_GL_CreateContext(window);
+Engine/Cpp/Graphics/Renderer.cpp:309:        std::cerr << "OpenGL context failed: " << SDL_GetError() << '\n';
+Engine/Cpp/Graphics/Renderer.cpp:313:    SDL_GL_SetSwapInterval(1);
+Engine/Cpp/Graphics/Renderer.cpp:403:    SDL_GL_GetDrawableSize(window, &width, &height);
+Engine/Cpp/Graphics/Renderer.cpp:439:    glDrawArrays(GL_TRIANGLES, 0, model.vertexCount);
+Engine/Cpp/Graphics/Renderer.cpp:445:    const Uint8* keys = SDL_GetKeyboardState(nullptr);
+Engine/Cpp/Graphics/Renderer.cpp:449:    if (keys[SDL_SCANCODE_W] || keys[SDL_SCANCODE_UP]) {
+Engine/Cpp/Graphics/Renderer.cpp:453:    if (keys[SDL_SCANCODE_S] || keys[SDL_SCANCODE_DOWN]) {
+Engine/Cpp/Graphics/Renderer.cpp:457:    if (keys[SDL_SCANCODE_A] || keys[SDL_SCANCODE_LEFT]) {
+Engine/Cpp/Graphics/Renderer.cpp:461:    if (keys[SDL_SCANCODE_D] || keys[SDL_SCANCODE_RIGHT]) {
+Engine/Cpp/Graphics/Renderer.cpp:477:    SDL_GL_GetDrawableSize(window, &width, &height);
+Engine/Cpp/Graphics/Renderer.cpp:537:    SDL_GL_SwapWindow(window);
+Engine/Cpp/Graphics/Renderer.cpp:541:    SDL_Event event;
+Engine/Cpp/Graphics/Renderer.cpp:543:    while (SDL_PollEvent(&event)) {
+Engine/Cpp/Graphics/Renderer.cpp:544:        if (event.type == SDL_QUIT) {
+Engine/Cpp/Graphics/Renderer.cpp:548:        if (event.type == SDL_KEYDOWN &&
+Engine/Cpp/Graphics/Renderer.cpp:573:        SDL_GL_DeleteContext(context);
+Engine/Cpp/Graphics/Renderer.cpp:578:        SDL_DestroyWindow(window);
+Engine/Cpp/Graphics/Renderer.cpp:582:    SDL_Quit();
+Browser/main.cpp:41:        SDL_Delay(16);
+
+
+
+===== 7. BUILD CONFIG =====
+$ cat CMakeLists.txt
+cmake_minimum_required(VERSION 3.20)
+
+project(GAMBIT VERSION 0.1.0 LANGUAGES C CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+find_package(SDL2 REQUIRED)
+
+add_library(gambit_engine
+    Engine/C/Performance/frame_stats.c
+    Engine/C/Networking/packet_codec.c
+    Engine/Cpp/Core/EngineConfig.cpp
+    Engine/Cpp/Core/Engine.cpp
+    Engine/Cpp/Core/PerformanceMonitor.cpp
+    Engine/Cpp/Gameplay/Player.cpp
+    Engine/Cpp/Save/SaveSystem.cpp
+    Engine/Cpp/Graphics/Renderer.cpp
+)
+
+target_include_directories(gambit_engine PUBLIC
+    Engine/Cpp
+)
+
+target_link_libraries(gambit_engine PUBLIC SDL2::SDL2)
+
+add_executable(gambit_desktop Desktop/main.cpp)
+target_link_libraries(gambit_desktop PRIVATE gambit_engine)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(gambit_engine PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+$ cat CMakePresets.json
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "desktop-fast",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build-fast/desktop",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_COMPILER_LAUNCHER": "ccache",
+        "CMAKE_CXX_COMPILER_LAUNCHER": "ccache"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "desktop-fast",
+      "configurePreset": "desktop-fast",
+      "jobs": 2
+    }
+  ]
+}
+
+$ cat .gitignore
+build/
+build-*/
+*.o
+*.a
+*.so
+*.dll
+*.exe
+*.wasm
+*.data
+*.html
+*.js
+.DS_Store
+
+# Keep source HTML files in Git
+!Browser/shell.html
+!Website/index.html
+
+# Python generated files
+__pycache__/
+*.py[cod]
+
+# Backup files
+*.bak
+
+$ git diff CMakeLists.txt
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 46d2c6a..056835a 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -15,6 +15,7 @@ add_library(gambit_engine
+     Engine/Cpp/Core/Engine.cpp
+     Engine/Cpp/Core/PerformanceMonitor.cpp
+     Engine/Cpp/Gameplay/Player.cpp
++    Engine/Cpp/Save/SaveSystem.cpp
+     Engine/Cpp/Graphics/Renderer.cpp
+ )
+ 
+
+
+
+===== 8. BUILD SCRIPT =====
+$ git diff Tools/BuildSystem/gambit_build.py
+diff --git a/Tools/BuildSystem/gambit_build.py b/Tools/BuildSystem/gambit_build.py
+index e6b01fc..4ddac8b 100644
+--- a/Tools/BuildSystem/gambit_build.py
++++ b/Tools/BuildSystem/gambit_build.py
+@@ -17,6 +17,7 @@ ENGINE_SOURCES = [
+     "Engine/Cpp/Core/Engine.cpp",
+     "Engine/Cpp/Core/PerformanceMonitor.cpp",
+     "Engine/Cpp/Gameplay/Player.cpp",
++    "Engine/Cpp/Save/SaveSystem.cpp",
+     "Engine/Cpp/Graphics/Renderer.cpp",
+ ]
+ 
+@@ -185,6 +186,9 @@ def compile_target(mode, check_only=False):
+     if mode == "browser":
+         link_command.extend([
+             "-sWASM=1",
++            "-sFORCE_FILESYSTEM=1",
++            "--preload-file",
++            str(ROOT / "Assets" / "Models" / "converted") + "@/Assets/Models",
+             "--shell-file",
+             str(ROOT / "Browser" / "shell.html"),
+         ])
+
+$ sed -n "1,200p" Tools/BuildSystem/gambit_build.py
+
+import hashlib
+import json
+import os
+import shlex
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+BUILD = ROOT / "build-smart"
+CACHE_FILE = BUILD / "build_cache.json"
+
+ENGINE_SOURCES = [
+    "Engine/Cpp/Core/EngineConfig.cpp",
+    "Engine/Cpp/Core/Engine.cpp",
+    "Engine/Cpp/Core/PerformanceMonitor.cpp",
+    "Engine/Cpp/Gameplay/Player.cpp",
+    "Engine/Cpp/Save/SaveSystem.cpp",
+    "Engine/Cpp/Graphics/Renderer.cpp",
+]
+
+TARGETS = {
+    "desktop": {
+        "compiler": os.environ.get("CXX", "g++"),
+        "sources": ENGINE_SOURCES + ["Desktop/main.cpp"],
+        "output": BUILD / "desktop" / "gambit_desktop",
+    },
+    "browser": {
+        "compiler": os.environ.get("EMXX", "em++"),
+        "sources": ENGINE_SOURCES + ["Browser/main.cpp"],
+        "output": ROOT / "build-web" / "gambit.html",
+    },
+}
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def load_cache():
+    if CACHE_FILE.exists():
+        try:
+            return json.loads(CACHE_FILE.read_text())
+        except json.JSONDecodeError:
+            print("WARNING: Build cache is damaged. Rebuilding.")
+    return {}
+
+
+def save_cache(cache):
+    BUILD.mkdir(parents=True, exist_ok=True)
+    CACHE_FILE.write_text(json.dumps(cache, indent=2))
+
+
+def header_signature():
+    headers = sorted((ROOT / "Engine/Cpp").rglob("*.hpp"))
+    combined = hashlib.sha256()
+
+    for header in headers:
+        combined.update(str(header.relative_to(ROOT)).encode())
+        combined.update(header.read_bytes())
+
+    return combined.hexdigest()
+
+
+def compiler_exists(compiler):
+    if shutil.which(compiler) is None:
+        print(f"ERROR: Compiler not found: {compiler}")
+        return False
+    return True
+
+
+def compile_target(mode, check_only=False):
+    target = TARGETS[mode]
+    compiler = target["compiler"]
+
+    if not compiler_exists(compiler):
+        return False
+
+    if mode == "desktop":
+        try:
+            cflags = shlex.split(
+                subprocess.check_output(
+                    ["pkg-config", "--cflags", "sdl2"],
+                    text=True
+                )
+            )
+            libs = shlex.split(
+                subprocess.check_output(
+                    ["pkg-config", "--libs", "sdl2"],
+                    text=True
+                )
+            )
+        except (FileNotFoundError, subprocess.CalledProcessError):
+            print("ERROR: SDL2 development files or pkg-config missing.")
+            return False
+    else:
+        cflags = ["-sUSE_SDL=2"]
+        libs = [
+            "-sUSE_SDL=2",
+            "-sALLOW_MEMORY_GROWTH=1",
+            "-sMIN_WEBGL_VERSION=1",
+            "-sMAX_WEBGL_VERSION=2",
+        ]
+
+    object_dir = BUILD / mode / "objects"
+    object_dir.mkdir(parents=True, exist_ok=True)
+
+    cache = load_cache()
+    headers_hash = header_signature()
+    pending = []
+
+    print(f"\nGAMBIT {mode.upper()} BUILD")
+    print("------------------------------")
+
+    for relative in target["sources"]:
+        source = ROOT / relative
+
+        if not source.exists():
+            print(f"MISSING: {relative}")
+            return False
+
+        source_hash = digest(source)
+        cache_key = f"{mode}:{relative}"
+        signature = hashlib.sha256(
+            (source_hash + headers_hash + compiler).encode()
+        ).hexdigest()
+
+        object_file = object_dir / (Path(relative).stem + ".o")
+
+        if cache.get(cache_key) == signature and object_file.exists():
+            print(f"SKIP: {relative}")
+        else:
+            print(f"NEEDS BUILD: {relative}")
+            pending.append((source, object_file, cache_key, signature))
+
+    if check_only:
+        print(f"\n{len(pending)} file(s) need compilation.")
+        return True
+
+    for source, object_file, cache_key, signature in pending:
+        command = [
+            compiler,
+            "-std=c++20",
+            "-O0",
+            "-Wall",
+            "-Wextra",
+            "-Wpedantic",
+            "-I", str(ROOT / "Engine/Cpp"),
+            *cflags,
+            "-c", str(source),
+            "-o", str(object_file),
+        ]
+
+        print(f"\nCOMPILING: {source.relative_to(ROOT)}", flush=True)
+
+        result = subprocess.run(command, cwd=ROOT)
+
+        if result.returncode != 0:
+            print("ERROR: Compilation failed. Build stopped.")
+            return False
+
+        cache[cache_key] = signature
+        save_cache(cache)
+        print("SUCCESS")
+
+    all_objects = [
+        object_dir / (Path(source).stem + ".o")
+        for source in target["sources"]
+    ]
+
+    if not all(path.exists() for path in all_objects):
+        print("ERROR: One or more object files are missing.")
+        return False
+
+    target["output"].parent.mkdir(parents=True, exist_ok=True)
+
+    link_command = [
+        compiler,
+        *map(str, all_objects),
+        *libs,
+        "-o", str(target["output"]),
+    ]
+
+    if mode == "browser":
+        link_command.extend([
+            "-sWASM=1",
+            "-sFORCE_FILESYSTEM=1",
+            "--preload-file",
+            str(ROOT / "Assets" / "Models" / "converted") + "@/Assets/Models",
+            "--shell-file",
+            str(ROOT / "Browser" / "shell.html"),
+        ])
+
+    print("\nLINKING GAMBIT...", flush=True)
+    result = subprocess.run(link_command, cwd=ROOT)
+
+    if result.returncode != 0:
+        print("ERROR: Linking failed.")
+
+$ cat build-smart/build_cache.json 2>/dev/null | head -40
+{
+  "Engine/Cpp/Core/Engine.cpp": "1fecf59e5f0e7a30072a86d7d68379f39981537af674c4ac3cd6dabca87517c0",
+  "Engine/Cpp/Core/PerformanceMonitor.cpp": "7c67ec0794da99f2fabcc0367648c81302e319f9b62380e15f1aae06ba825331",
+  "Engine/Cpp/Gameplay/Player.cpp": "94f6da8099143318b50e4e61fbd9ad8197ab664f3aee32dfc5a8b21dd887e4c2",
+  "Engine/Cpp/Graphics/Renderer.cpp": "a4798f031e6160765d777620021803fe53ab7cc29dea979b38f2fb3b59177e50",
+  "desktop:Engine/Cpp/Core/EngineConfig.cpp": "25d0994fe10fd9656dd4341fd4e3eeae44da7446a9141f6ef491c5a30a42aa6b",
+  "desktop:Engine/Cpp/Core/Engine.cpp": "fabc37ccd0b853c5f9fc9931da71cf35af36861b1761a8ef543fdb0c1fb009c4",
+  "desktop:Engine/Cpp/Core/PerformanceMonitor.cpp": "a66609c239b762f49ec699edc1a58d12745465ffa850ef9900c3cdbe420abd30",
+  "desktop:Engine/Cpp/Gameplay/Player.cpp": "304a5bd97640c7828765631c64f346c0fffd8dc9c335812af423339ff84b4063",
+  "desktop:Engine/Cpp/Graphics/Renderer.cpp": "ecba0d0c778d51e80bafee8bc00fc246c8286d3eb5d14b75dc02f713b4233bd7",
+  "desktop:Desktop/main.cpp": "6ba7f71630084e9764ead372a0fa56fcaae29ba8cf88f85f3c30d49879cd543f",
+  "browser:Engine/Cpp/Core/EngineConfig.cpp": "cbe24b2b94da401a216b5a56496d5d18fa2d694e98307a2e39e24c0054e3e7de",
+  "browser:Engine/Cpp/Core/Engine.cpp": "547691e214ba2b1f5e90039aac4330ff12e1e25a074c3b0d06413b23e0f20ecf",
+  "browser:Engine/Cpp/Core/PerformanceMonitor.cpp": "f1579ed42ae06641e6c26cb32624d7dac76d136c401c81cc8ec492a91ac9ee50",
+  "browser:Engine/Cpp/Gameplay/Player.cpp": "eecc03b1e8dd12bce8614b1c62d26b867aa41d297c5e7c3a8844b9a06cc7f6ac",
+  "browser:Browser/main.cpp": "694eb6d1449bcf0488ce8b8c3b6b82090ad40e865874b6b565da20e2802d7458",
+  "browser:Engine/Cpp/Graphics/Renderer.cpp": "2fb1f2cb859aa18d1e20d4f174d7781f262707417ec4aa4a3313745c20fdf025",
+  "browser:Engine/Cpp/Save/SaveSystem.cpp": "20f181aa990dc8686f78d2e193b9b0664f8a21a4e6012ed74a6a9ce86f761bf3"
+}
+
+
+===== 9. EMSCRIPTEN TOOLCHAIN =====
+$ which emcc em++ emsdk
+/usr/bin/emcc
+/usr/bin/em++
+
+$ emcc --version | head -2
+emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 3.1.6 ()
+Copyright (C) 2014 the Emscripten authors (see AUTHORS.txt)
+
+$ ls ~/emscripten-cache | head
+build
+cache.lock
+ports
+ports-builds
+sanity.txt
+sysroot
+sysroot_install.stamp
+
+$ ls -d ~/emsdk /usr/local/emsdk /opt/emsdk 2>/dev/null
+
+
+
+===== 10. ASSETS (does the game load files that are missing from the wasm data pack?) =====
+$ find Assets -type f | head -50
+Assets/Models/README.txt
+Assets/Models/manifest.json
+Assets/Models/converted/blacksmith_bram.gmesh
+Assets/Models/converted/noble_heir_adrien.gmesh
+Assets/Models/converted/town_guard.gmesh
+Assets/Models/converted/royal_councillor.gmesh
+Assets/Models/converted/travelling_bard.gmesh
+Assets/Models/converted/map.gmesh
+Assets/Models/converted/village_child.gmesh
+Assets/Models/converted/captain_elara_guard.gmesh
+Assets/Models/converted/royal_guard.gmesh
+Assets/Models/converted/innkeeper_bella.gmesh
+Assets/Models/converted/royal_messenger.gmesh
+Assets/Models/converted/merchant_mara.gmesh
+Assets/Models/converted/wandering_mage.gmesh
+Assets/Models/converted/scholar_oren.gmesh
+Assets/Models/converted/player.gmesh
+Assets/Models/converted/farmer_tomas.gmesh
+Assets/Models/converted/healer_lyra.gmesh
+Assets/Models/gambit_starter_world_map.glb
+Assets/Models/NPCs/farmer_tomas.glb
+Assets/Models/NPCs/town_guard.glb
+Assets/Models/NPCs/innkeeper_bella.glb
+Assets/Models/NPCs/blacksmith_bram.glb
+Assets/Models/NPCs/player_young_noble.glb
+Assets/Models/NPCs/village_child.glb
+Assets/Models/NPCs/scholar_oren.glb
+Assets/Models/NPCs/royal_guard.glb
+Assets/Models/NPCs/healer_lyra.glb
+Assets/Models/NPCs/merchant_mara.glb
+Assets/Models/NPCs/royal_councillor.glb
+Assets/Models/NPCs/captain_elara_guard.glb
+Assets/Models/NPCs/wandering_mage.glb
+Assets/Models/NPCs/travelling_bard.glb
+Assets/Models/NPCs/noble_heir_adrien.glb
+Assets/Models/NPCs/royal_messenger.glb
+
+$ du -sh Assets
+1.5M	Assets
+
+$ grep -rnE "fopen|ifstream|preload|embed-file|--preload-file|--embed-file|FS\." Engine Browser Tools CMakeLists.txt --include=* 2>/dev/null | grep -v "^Binary" | head -40
+Engine/Cpp/Graphics/Renderer.cpp:216:    std::ifstream file;
+Engine/Cpp/Save/SaveSystem.cpp:29:bool readValue(std::ifstream& file, T& value) {
+Engine/Cpp/Save/SaveSystem.cpp:49:bool readString(std::ifstream& file, std::string& value) {
+Engine/Cpp/Save/SaveSystem.cpp:94:bool readVector(std::ifstream& file, SaveVector3& value) {
+Engine/Cpp/Save/SaveSystem.cpp:246:    std::ifstream file(path, std::ios::binary);
+Tools/BuildSystem/gambit_build.py:190:            "--preload-file",
+
+$ strings build-web/gambit.data 2>/dev/null | head -30
+GMBT
+/]?|
+0<q=
+,>q=
+,>q=
+0<q=
+0<q=
+,>q=
+0<q=
+,>q=
+0<q=
+,>q=
+0<q=
+,>q=
+,>q=
+,>q=
+0<q=
+,>q=
+0<q=
+,>q=
+0<q=
+,>q=
+0<q=
+,>q=
+0<q=
+0<q=
+0<q=
+,>q=
+0<q=
+,>q=
+
+
+
+===== 11. LIVE SERVER TEST (starts a temp server, checks wasm headers, stops it) =====
+$ ss -tlnp 2>/dev/null | grep :38173
+
+--- gambit.html
+HTTP/1.0 200 OK
+Server: SimpleHTTP/0.6 Python/3.14.2
+Date: Fri, 18 Dec 2026 12:32:42 GMT
+Content-type: text/html
+Content-Length: 4461
+Last-Modified: Fri, 18 Dec 2026 11:32:15 GMT
+--- gambit.js
+HTTP/1.0 200 OK
+Server: SimpleHTTP/0.6 Python/3.14.2
+Date: Fri, 18 Dec 2026 12:32:42 GMT
+Content-type: text/javascript
+Content-Length: 491564
+Last-Modified: Fri, 18 Dec 2026 11:32:15 GMT
+--- gambit.wasm
+HTTP/1.0 200 OK
+Server: SimpleHTTP/0.6 Python/3.14.2
+Date: Fri, 18 Dec 2026 12:32:42 GMT
+Content-type: application/wasm
+Content-Length: 823703
+Last-Modified: Fri, 18 Dec 2026 11:32:15 GMT
+--- gambit.data
+HTTP/1.0 200 OK
+Server: SimpleHTTP/0.6 Python/3.14.2
+Date: Fri, 18 Dec 2026 12:32:42 GMT
+Content-type: application/octet-stream
+Content-Length: 997380
+Last-Modified: Fri, 18 Dec 2026 11:32:14 GMT
+$ tail -15 /tmp/gambit-server.log
+127.0.0.1 - - [18/Dec/2026 12:32:42] "HEAD /gambit.html HTTP/1.1" 200 -
+127.0.0.1 - - [18/Dec/2026 12:32:42] "HEAD /gambit.js HTTP/1.1" 200 -
+127.0.0.1 - - [18/Dec/2026 12:32:42] "HEAD /gambit.wasm HTTP/1.1" 200 -
+127.0.0.1 - - [18/Dec/2026 12:32:42] "HEAD /gambit.data HTTP/1.1" 200 -
+
+
+
+===== 12. PORT VISIBILITY (public vs private matters for asset loading) =====
+$ gh codespace ports -c "$CODESPACE_NAME"
+	38173	private	https://shiny-space-happiness-774q4xr4556rcrwv-38173.app.github.dev
+
+
+
+===== 13. RECENT SHELL HISTORY OF BUILD/RUN COMMANDS =====
+$ grep -E "emcc|em\+\+|cmake|gambit|http.server|build" ~/.bash_history | tail -40
+python3 Tools/BuildSystem/gambit_build.py browser
+        window.gambitReady = true;
+    if (!window.gambitReady) return;
+p = Path("Tools/BuildSystem/gambit_build.py")
+python3 Tools/BuildSystem/gambit_build.py browser
+find . -maxdepth 3 -type f   -not -path './.git/*'   -not -path './build-web/*'   | sort
+git check-ignore -v build-web/gambit.html build-web/gambit.js build-web/gambit.wasm
+git check-ignore -v   Engine/Cpp/Graphics/Renderer.cpp.bak   Engine/Cpp/Graphics/Renderer.hpp.bak   Tools/BuildSystem/__pycache__/gambit_build.cpython-314.pyc
+git diff --cached --name-only | grep -E '(^|/)build-web/|\.wasm$|\.pyc$|\.bak$' || echo "No generated build files staged."
+sed -n '1,280p' Tools/BuildSystem/gambit_build.py
+        const std::filesystem::path& storageDirectory = "gambit_saves"
+build = Path("Tools/BuildSystem/gambit_build.py")
+text = build.read_text()
+assert old in text, "Could not find Player.cpp in build source list"
+build.write_text(text.replace(old, new, 1))
+cmake = Path("CMakeLists.txt")
+text = cmake.read_text()
+cmake.write_text(text.replace(old, new, 1))
+print("SaveSystem registered in both build systems.")
+python3 Tools/BuildSystem/gambit_build.py browser
+unzip -o gambit_3d_asset_pack.zip -d Assets/Models
+sed -n '1,220p' Tools/BuildSystem/gambit_build.py
+ls -lh gambit_world_and_npc_3d_pack.zip
+unzip -o gambit_world_and_npc_3d_pack.zip -d Assets/Models
+du -h Assets/Models/gambit_starter_world_map.glb
+    "Assets/Models/gambit_starter_world_map.glb",
+grep -n -E "ENGINE_SOURCES|BROWSER|browser|shell-file|preload-file|embed-file|EXPORTED_RUNTIME_METHODS|USE_SDL" Tools/BuildSystem/gambit_build.py
+sed -n '1,220p' Tools/BuildSystem/gambit_build.py
+path = "Assets/Models/gambit_starter_world_map.glb"
+        ("gambit_starter_world_map.glb", "map.gmesh"),
+path = Path("Tools/BuildSystem/gambit_build.py")
+        "No build-script changes were made."
+for tool in node npm yarn pnpm python python3 pip pip3 java mvn gradle go rustc cargo ruby gem php dotnet             docker docker-compose kubectl helm terraform aws az gcloud gh git make cmake gcc g++ clang             curl wget jq yq code psql mysql redis-cli sqlite3 bash zsh fish vim nano; do   if command -v "$tool" >/dev/null 2>&1; then     printf '%-16s %s\n' "$tool" "$($tool --version 2>&1 | head -1)";   fi; done
+for tool in node npm yarn pnpm python python3 pip pip3 java mvn gradle go rustc cargo ruby gem php dotnet             docker docker-compose kubectl helm terraform aws az gcloud gh git make cmake gcc g++ clang             curl wget jq yq code psql mysql redis-cli sqlite3 bash zsh fish vim nano; do   if command -v "$tool" >/dev/null 2>&1; then     printf '%-16s %s\n' "$tool" "$($tool --version 2>&1 | head -1)";   fi; done
+
+
+
+===== DONE =====
+Fri Dec 18 12:32:44 UTC 2026
+Saved to gambit-diagnosis.txt
+]633;D;0]633;P;Cwd=/workspaces/Gambit-v0.1;66dddc4b-20b1-4639-a48c-7699ece24c07[?2004h]633;A[0;32m@ControlKamz [0m➜ [1;34m/workspaces/Gambit-v0.1 [0;36m([1;31mmain[0;36m) [0m$ ]633;B[7mcd /workspaces/Gambit-v0.1[27m
+[7mgrep -n "gmesh\|Assets/\|Could not\|failed" Engine/Cpp/Graphics/Renderer.cpp[27m
+[7msed -n '205,290p' Engine/Cpp/Graphics/Renderer.cpp[27m
+[7msed -n '1,80p' Browser/shell.html[27m[A[A[A]633;A[0;32m@ControlKamz [0m➜ [1;34m/workspaces/Gambit-v0.1 [0;36m([1;31mmain[0;36m) [0m$ ]633;Bcd /workspaces/Gambit-v0.1
+grep -n "gmesh\|Assets/\|Could not\|failed" Engine/Cpp/Graphics/Renderer.cpp
+sed -n '205,290p' Engine/Cpp/Graphics/Renderer.cpp
+sed -n '1,80p' Browser/shell.html
+[?2004l]633;E;cd /workspaces/Gambit-v0.1;66dddc4b-20b1-4639-a48c-7699ece24c07]633;C143:        std::cerr << "Shader compilation failed: " << log << '\n';
+192:        std::cerr << "Shader linking failed: " << log << '\n';
+213:        std::string("/Assets/Models/") + fileName
+229:        std::cerr << "Could not open model: " << path << '\n';
+282:        std::cerr << "SDL initialization failed: " << SDL_GetError() << '\n';
+302:        std::cerr << "Window creation failed: " << SDL_GetError() << '\n';
+309:        std::cerr << "OpenGL context failed: " << SDL_GetError() << '\n';
+321:    if (!loadModel("Assets/Models/converted/map.gmesh", world)) {
+322:        std::cerr << "World map failed to load.\n";
+326:    if (!loadModel("Assets/Models/converted/player.gmesh", player)) {
+327:        std::cerr << "Player model failed to load.\n";
+351:        "farmer_tomas.gmesh",
+352:        "town_guard.gmesh",
+353:        "innkeeper_bella.gmesh",
+354:        "blacksmith_bram.gmesh",
+355:        "scholar_oren.gmesh",
+356:        "royal_guard.gmesh",
+357:        "healer_lyra.gmesh",
+358:        "merchant_mara.gmesh",
+359:        "royal_councillor.gmesh",
+360:        "captain_elara_guard.gmesh",
+361:        "wandering_mage.gmesh",
+362:        "travelling_bard.gmesh",
+363:        "noble_heir_adrien.gmesh",
+364:        "royal_messenger.gmesh",
+365:        "village_child.gmesh"
+369:        std::string path = std::string("Assets/Models/converted/") + name;
+    std::string fileName = pathString.substr(
+        pathString.find_last_of('/') == std::string::npos
+            ? 0
+            : pathString.find_last_of('/') + 1
+    );
+
+    std::string candidates[2] = {
+        pathString,
+        std::string("/Assets/Models/") + fileName
+    };
+
+    std::ifstream file;
+    std::string selected;
+
+    for (const auto& candidate : candidates) {
+        file.open(candidate, std::ios::binary);
+        if (file) {
+            selected = candidate;
+            break;
+        }
+        file.clear();
+    }
+
+    if (!file) {
+        std::cerr << "Could not open model: " << path << '\n';
+        return false;
+    }
+
+    char magic[4] = {};
+    std::uint32_t version = 0;
+    std::uint32_t count = 0;
+
+    file.read(magic, 4);
+    file.read(reinterpret_cast<char*>(&version), sizeof(version));
+    file.read(reinterpret_cast<char*>(&count), sizeof(count));
+    file.read(reinterpret_cast<char*>(model.bounds), sizeof(model.bounds));
+
+    if (!file || std::string(magic, 4) != "GMBT" || version != 1 || count == 0) {
+        std::cerr << "Invalid GAMBIT model file: " << selected << '\n';
+        return false;
+    }
+
+    if (count > 10000000) {
+        std::cerr << "Model is too large: " << selected << '\n';
+        return false;
+    }
+
+    std::vector<Vertex> vertices(count);
+    file.read(
+        reinterpret_cast<char*>(vertices.data()),
+        static_cast<std::streamsize>(vertices.size() * sizeof(Vertex))
+    );
+
+    if (!file) {
+        std::cerr << "Model data is incomplete: " << selected << '\n';
+        return false;
+    }
+
+    glGenBuffers(1, &model.buffer);
+    glBindBuffer(GL_ARRAY_BUFFER, model.buffer);
+    glBufferData(
+        GL_ARRAY_BUFFER,
+        static_cast<GLsizeiptr>(vertices.size() * sizeof(Vertex)),
+        vertices.data(),
+        GL_STATIC_DRAW
+    );
+
+    model.vertexCount = static_cast<GLsizei>(vertices.size());
+
+    std::cout << "Loaded " << selected
+              << " (" << model.vertexCount << " vertices)\n";
+
+    return true;
+}
+
+bool Renderer::initialize(const char* title, int width, int height) {
+    if (SDL_Init(SDL_INIT_VIDEO) != 0) {
+        std::cerr << "SDL initialization failed: " << SDL_GetError() << '\n';
+        return false;
+    }
+
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 2);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
+    SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+    SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GAMBIT</title>
+
+<style>
+* { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #070b14;
+    color: #f4f6ff;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+#launch {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    background:
+        radial-gradient(ellipse at 50% 65%, #263b57 0%, transparent 48%),
+        linear-gradient(145deg, #080d19, #111c2d 55%, #080b13);
+}
+
+.brand {
+    font-size: clamp(56px, 12vw, 112px);
+    font-weight: 900;
+    letter-spacing: 0.18em;
+    margin-left: 0.18em;
+    text-shadow: 0 8px 40px #000;
+}
+
+.tagline {
+    color: #9eabc2;
+    letter-spacing: 0.42em;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+#play {
+    margin-top: 54px;
+    min-width: 210px;
+    padding: 17px 38px;
+    border: 1px solid #d5e3ff;
+    background: #e7efff;
+    color: #101827;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 0.22em;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#play:hover:enabled {
+    background: white;
+    transform: scale(1.04);
+}
+
+#play:disabled {
+    opacity: 0.45;
+    cursor: wait;
+}
+
+#loading {
+    margin-top: 22px;
+    color: #9eabc2;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+}
+
+]633;D;0]633;P;Cwd=/workspaces/Gambit-v0.1;66dddc4b-20b1-4639-a48c-7699ece24c07[?2004h]633;A[0;32m@ControlKamz [0m➜ [1;34m/workspaces/Gambit-v0.1 [0;36m([1;31mmain[0;36m) [0m$ ]633;B[7mcd /workspaces/Gambit-v0.1[27m
+[7mpython3 - <<'PY'[27m
+[7mimport struct, glob, os[27m
+[7mfor f in sorted(glob.glob("Assets/Models/converted/*.gmesh")):[27m
+[7m    d = open(f, "rb").read()[27m
+[7m    if len(d) < 36:[27m
+[7m        print(f"{os.path.basename(f):28} TOO SMALL ({len(d)} bytes)"); continue[27m
+[7m    magic, ver, count = d[:4], *struct.unpack("<II", d[4:12])[27m
+[7m    expected = 36 + count * 24[27m
+[7m    status = "OK" if (magic == b"GMBT" and ver == 1 and count > 0 and len(d) == expected) else "MISMATCH"[27m
+[7m    print(f"{os.path.basename(f):28} magic={magic} ver={ver} count={count} size={len(d)} expected={expected} {status}")[27m
+[7mPY[27m
+[7mecho ----[27m
+[7mgrep -n "showGambitError\|gambitReady\|onAbort\|onRuntimeInitialized\|printErr\|catch\|setStatus" Browser/shell.html[27m
+[7msed -n '80,200p' Browser/shell.html[27m[A[A[A[A[A[A[A[A[A[A[A[A[A[A]633;A[0;32m@ControlKamz [0m➜ [1;34m/workspaces/Gambit-v0.1 [0;36m([1;31mmain[0;36m) [0m$ ]633;Bcd /workspaces/Gambit-v0.1
+python3 - <<'PY'
+import struct, glob, os
+for f in sorted(glob.glob("Assets/Models/converted/*.gmesh")):
+    d = open(f, "rb").read()
+    if len(d) < 36:
+        print(f"{os.path.basename(f):28} TOO SMALL ({len(d)} bytes)"); continue
+    magic, ver, count = d[:4], *struct.unpack("<II", d[4:12])
+    expected = 36 + count * 24
+    status = "OK" if (magic == b"GMBT" and ver == 1 and count > 0 and len(d) == expected) else "MISMATCH"
+    print(f"{os.path.basename(f):28} magic={magic} ver={ver} count={count} size={len(d)} expected={expected} {status}")
+PY
+echo ----
+grep -n "showGambitError\|gambitReady\|onAbort\|onRuntimeInitialized\|printErr\|catch\|setStatus" Browser/shell.html
+sed -n '80,200p' Browser/shell.html
+[?2004l]633;E;cd /workspaces/Gambit-v0.1;66dddc4b-20b1-4639-a48c-7699ece24c07]633;Cblacksmith_bram.gmesh        magic=b'GMBT' ver=1 count=2172 size=52164 expected=52164 OK
+captain_elara_guard.gmesh    magic=b'GMBT' ver=1 count=2244 size=53892 expected=53892 OK
+farmer_tomas.gmesh           magic=b'GMBT' ver=1 count=1992 size=47844 expected=47844 OK
+healer_lyra.gmesh            magic=b'GMBT' ver=1 count=2616 size=62820 expected=62820 OK
+innkeeper_bella.gmesh        magic=b'GMBT' ver=1 count=2100 size=50436 expected=50436 OK
+map.gmesh                    magic=b'GMBT' ver=1 count=6948 size=166788 expected=166788 OK
+merchant_mara.gmesh          magic=b'GMBT' ver=1 count=1992 size=47844 expected=47844 OK
+noble_heir_adrien.gmesh      magic=b'GMBT' ver=1 count=2058 size=49428 expected=49428 OK
+player.gmesh                 magic=b'GMBT' ver=1 count=2058 size=49428 expected=49428 OK
+royal_councillor.gmesh       magic=b'GMBT' ver=1 count=2100 size=50436 expected=50436 OK
+royal_guard.gmesh            magic=b'GMBT' ver=1 count=2244 size=53892 expected=53892 OK
+royal_messenger.gmesh        magic=b'GMBT' ver=1 count=1992 size=47844 expected=47844 OK
+scholar_oren.gmesh           magic=b'GMBT' ver=1 count=2100 size=50436 expected=50436 OK
+town_guard.gmesh             magic=b'GMBT' ver=1 count=2244 size=53892 expected=53892 OK
+travelling_bard.gmesh        magic=b'GMBT' ver=1 count=1992 size=47844 expected=47844 OK
+village_child.gmesh          magic=b'GMBT' ver=1 count=2064 size=49572 expected=49572 OK
+wandering_mage.gmesh         magic=b'GMBT' ver=1 count=2616 size=62820 expected=62820 OK
+----
+151:    printErr: function() {},
+153:    setStatus: function(message) {
+164:    onRuntimeInitialized: function() {
+168:        window.gambitReady = true;
+171:    onAbort: function() {
+172:        showGambitError();
+176:function showGambitError() {
+183:    if (!window.gambitReady) return;
+192:    } catch (error) {
+193:        showGambitError();
+
+#game {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #000;
+}
+
+#canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    outline: none;
+}
+
+#fullscreen {
+    position: absolute;
+    right: 18px;
+    top: 18px;
+    padding: 11px 16px;
+    border: 1px solid #ffffff55;
+    background: #101827cc;
+    color: white;
+    cursor: pointer;
+}
+
+#error {
+    display: none;
+    position: fixed;
+    inset: 0;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 30px;
+    background: #090d17;
+}
+
+#error h1 { letter-spacing: 0.2em; }
+#error p { color: #aab5c8; }
+</style>
+</head>
+
+<body>
+
+<div id="launch">
+    <div class="brand">GAMBIT</div>
+    <div class="tagline">ENTER THE WORLD</div>
+    <button id="play" disabled>LOADING...</button>
+    <div id="loading">Preparing your adventure</div>
+</div>
+
+<div id="game">
+    <canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
+    <button id="fullscreen">FULLSCREEN</button>
+</div>
+
+<div id="error">
+    <h1>GAMBIT</h1>
+    <p>GAMBIT could not start. Please refresh the page and try again.</p>
+    <button onclick="location.reload()">RETRY</button>
+</div>
+
+<script>
+var Module = {
+    noInitialRun: true,
+    noExitRuntime: true,
+    canvas: document.getElementById("canvas"),
+
+    print: function() {},
+
+    printErr: function() {},
+
+    setStatus: function(message) {
+        if (message) {
+            document.getElementById("loading").textContent = message;
+        }
+    },
+
+    monitorRunDependencies: function(left) {
+        document.getElementById("loading").textContent =
+            left > 0 ? "Loading game files..." : "Preparing game...";
+    },
+
+    onRuntimeInitialized: function() {
+        document.getElementById("play").disabled = false;
+        document.getElementById("play").textContent = "PLAY";
+        document.getElementById("loading").textContent = "Ready";
+        window.gambitReady = true;
+    },
+
+    onAbort: function() {
+        showGambitError();
+    }
+};
+
+function showGambitError() {
+    document.getElementById("launch").style.display = "none";
+    document.getElementById("game").style.display = "none";
+    document.getElementById("error").style.display = "flex";
+}
+
+document.getElementById("play").addEventListener("click", function() {
+    if (!window.gambitReady) return;
+
+    this.disabled = true;
+    document.getElementById("launch").style.display = "none";
+    document.getElementById("game").style.display = "block";
+
+    try {
+        Module.callMain([]);
+        Module.canvas.focus();
+    } catch (error) {
+        showGambitError();
+    }
+});
+
+document.getElementById("fullscreen").addEventListener("click", function() {
+    var canvas = document.getElementById("canvas");
+
+    if (canvas.requestFullscreen) {
+]633;D;0]633;P;Cwd=/workspaces/Gambit-v0.1;66dddc4b-20b1-4639-a48c-7699ece24c07[?2004h]633;A[0;32m@ControlKamz [0m➜ [1;34m/workspaces/Gambit-v0.1 [0;36m([1;31mmain[0;36m) [0m$ ]633;B[?2004l[?2004h[?2004l

@@ -17,6 +17,7 @@ ENGINE_SOURCES = [
     "Engine/Cpp/Core/Engine.cpp",
     "Engine/Cpp/Core/PerformanceMonitor.cpp",
     "Engine/Cpp/Gameplay/Player.cpp",
+    "Engine/Cpp/Save/SaveSystem.cpp",
     "Engine/Cpp/Graphics/Renderer.cpp",
 ]
 
@@ -185,6 +186,10 @@ def compile_target(mode, check_only=False):
     if mode == "browser":
         link_command.extend([
             "-sWASM=1",
+            "-sFORCE_FILESYSTEM=1",
+            "-sEXPORTED_RUNTIME_METHODS=callMain",
+            "--preload-file",
+            str(ROOT / "Assets" / "Models" / "converted") + "@/Assets/Models",
             "--shell-file",
             str(ROOT / "Browser" / "shell.html"),
         ])

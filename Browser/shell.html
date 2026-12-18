@@ -146,9 +146,9 @@ var Module = {
     noExitRuntime: true,
     canvas: document.getElementById("canvas"),
 
-    print: function() {},
+    print: function(text) { console.log(text); },
 
-    printErr: function() {},
+    printErr: function(text) { console.error(text); },
 
     setStatus: function(message) {
         if (message) {
@@ -168,7 +168,8 @@ var Module = {
         window.gambitReady = true;
     },
 
-    onAbort: function() {
+    onAbort: function(what) {
+        console.error("GAMBIT abort:", what);
         showGambitError();
     }
 };
@@ -190,6 +191,7 @@ document.getElementById("play").addEventListener("click", function() {
         Module.callMain([]);
         Module.canvas.focus();
     } catch (error) {
+        console.error("GAMBIT startup error:", error);
         showGambitError();
     }
 });

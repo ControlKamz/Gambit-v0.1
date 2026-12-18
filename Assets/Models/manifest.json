@@ -1,0 +1,72 @@
+{
+  "map": "gambit_starter_world_map.glb",
+  "npc_count": 16,
+  "npcs": [
+    {
+      "file": "player_young_noble.glb",
+      "role": "player young noble"
+    },
+    {
+      "file": "captain_elara_guard.glb",
+      "role": "captain elara guard"
+    },
+    {
+      "file": "town_guard.glb",
+      "role": "town guard"
+    },
+    {
+      "file": "royal_guard.glb",
+      "role": "royal guard"
+    },
+    {
+      "file": "merchant_mara.glb",
+      "role": "merchant mara"
+    },
+    {
+      "file": "blacksmith_bram.glb",
+      "role": "blacksmith bram"
+    },
+    {
+      "file": "healer_lyra.glb",
+      "role": "healer lyra"
+    },
+    {
+      "file": "scholar_oren.glb",
+      "role": "scholar oren"
+    },
+    {
+      "file": "farmer_tomas.glb",
+      "role": "farmer tomas"
+    },
+    {
+      "file": "innkeeper_bella.glb",
+      "role": "innkeeper bella"
+    },
+    {
+      "file": "royal_messenger.glb",
+      "role": "royal messenger"
+    },
+    {
+      "file": "noble_heir_adrien.glb",
+      "role": "noble heir adrien"
+    },
+    {
+      "file": "wandering_mage.glb",
+      "role": "wandering mage"
+    },
+    {
+      "file": "village_child.glb",
+      "role": "village child"
+    },
+    {
+      "file": "travelling_bard.glb",
+      "role": "travelling bard"
+    },
+    {
+      "file": "royal_councillor.glb",
+      "role": "royal councillor"
+    }
+  ],
+  "coordinate_system": "Y-up",
+  "prototype_status": "static low-poly geometry; no rigs or animation"
+}

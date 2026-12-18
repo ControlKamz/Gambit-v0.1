@@ -1,0 +1,124 @@
+{
+  "generator": "GAMBIT Gen A",
+  "format": "GMBT",
+  "version": 1,
+  "playable_character": {
+    "name": "GAMBIT_Protagonist",
+    "model": "player.gmesh",
+    "shared_renderer_asset": true,
+    "modes": [
+      "Solo",
+      "LAN",
+      "Online"
+    ]
+  },
+  "npcs": [
+    {
+      "name": "Royal_Guard",
+      "model": "Royal_Guard.gmesh",
+      "animation_status": "static_mesh",
+      "equipment_status": "static_geometry"
+    },
+    {
+      "name": "Royal_Councillor",
+      "model": "Royal_Councillor.gmesh",
+      "animation_status": "static_mesh",
+      "equipment_status": "static_geometry"
+    },
+    {
+      "name": "Royal_Messenger",
+      "model": "Royal_Messenger.gmesh",
+      "animation_status": "static_mesh",
+      "equipment_status": "static_geometry"
+    },
+    {
+      "name": "Scholar_Oren",
+      "model": "Scholar_Oren.gmesh",
+      "animation_status": "static_mesh",
+      "equipment_status": "static_geometry"
+    },
+    {
+      "name": "Village_Elder",
+      "model": "Village_Elder.gmesh",
+      "animation_status": "static_mesh",
+      "equipment_status": "static_geometry"
+    },
+    {
+      "name": "Village_Merchant",
+      "model": "Village_Merchant.gmesh",
+      "animation_status": "static_mesh",
+      "equipment_status": "static_geometry"
+    },
+    {
+      "name": "Blacksmith",
+      "model": "Blacksmith.gmesh",
+      "animation_status": "static_mesh",
+      "equipment_status": "static_geometry"
+    },
+    {
+      "name": "Healer",
+      "model": "Healer.gmesh",
+      "animation_status": "static_mesh",
+      "equipment_status": "static_geometry"
+    },
+    {
+      "name": "Royal_Knight",
+      "model": "Royal_Knight.gmesh",
+      "animation_status": "static_mesh",
+      "equipment_status": "static_geometry"
+    },
+    {
+      "name": "Forest_Ranger",
+      "model": "Forest_Ranger.gmesh",
+      "animation_status": "static_mesh",
+      "equipment_status": "static_geometry"
+    },
+    {
+      "name": "Travelling_Merchant",
+      "model": "Travelling_Merchant.gmesh",
+      "animation_status": "static_mesh",
+      "equipment_status": "static_geometry"
+    },
+    {
+      "name": "Tavern_Keeper",
+      "model": "Tavern_Keeper.gmesh",
+      "animation_status": "static_mesh",
+      "equipment_status": "static_geometry"
+    },
+    {
+      "name": "Frontier_Captain",
+      "model": "Frontier_Captain.gmesh",
+      "animation_status": "static_mesh",
+      "equipment_status": "static_geometry"
+    },
+    {
+      "name": "Ruins_Guardian",
+      "model": "Ruins_Guardian.gmesh",
+      "animation_status": "static_mesh",
+      "equipment_status": "static_geometry"
+    },
+    {
+      "name": "Bandit_Leader",
+      "model": "Bandit_Leader.gmesh",
+      "animation_status": "static_mesh",
+      "equipment_status": "static_geometry"
+    },
+    {
+      "name": "Noble_Lady",
+      "model": "Noble_Lady.gmesh",
+      "animation_status": "static_mesh",
+      "equipment_status": "static_geometry"
+    }
+  ],
+  "animation_system": {
+    "skeletal_animation": "not_implemented",
+    "future_clips": [
+      "idle",
+      "walk",
+      "run",
+      "attack",
+      "hit",
+      "death"
+    ]
+  }
+}

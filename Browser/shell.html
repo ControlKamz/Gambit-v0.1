@@ -446,101 +446,388 @@ html, body {
     }
 }
 
-/* GAMBIT ASSET VIEWER */
-#asset-viewer {
-    display: none;
-    position: relative;
-    z-index: 2;
-    width: min(1000px, 94vw);
-    max-height: 86vh;
-    overflow-y: auto;
-    box-sizing: border-box;
-    padding: 22px;
-    margin: 12px auto;
-    color: #f4f2ff;
-    text-align: center;
-    background: rgba(8, 9, 27, .94);
-    border: 1px solid rgba(130, 105, 255, .55);
-    border-radius: 16px;
-    box-shadow: 0 0 35px rgba(70, 60, 255, .2);
+
+
+/* GAMBIT MEDIEVAL FANTASY MENU */
+html, body {
+    background: #090907;
+    color: #e9dfc6;
+    font-family: Georgia, "Times New Roman", serif;
 }
-#asset-viewer-stage {
-    position: relative;
-    width: 100%;
-    height: min(52vh, 480px);
-    min-height: 260px;
-    overflow: hidden;
-    background: radial-gradient(ellipse at center, #25254a, #080914 75%);
-    border: 1px solid rgba(150, 135, 255, .35);
-    border-radius: 12px;
+
+#launch {
+    background:
+        radial-gradient(ellipse at 50% 24%, rgba(183,158,111,.20), transparent 35%),
+        radial-gradient(ellipse at 50% 100%, rgba(95,65,35,.28), transparent 55%),
+        linear-gradient(180deg, rgba(5,7,9,.35), rgba(5,5,4,.96)),
+        linear-gradient(120deg, #111820, #25231d 48%, #090b0d);
+    isolation: isolate;
 }
-#asset-viewer-canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-    touch-action: none;
-    outline: none;
-}
-#asset-viewer-loading {
+
+#launch::before {
+    content: "";
     position: absolute;
     inset: 0;
-    display: grid;
-    place-items: center;
-    color: #d8d5ff;
-    background: rgba(8, 9, 27, .72);
+    z-index: -1;
     pointer-events: none;
+    opacity: .5;
+    background:
+        linear-gradient(to top, #050505 0 12%, transparent 12%),
+        linear-gradient(90deg, transparent 0 8%, #080a0b 8% 12%, transparent 12% 20%,
+            #080a0b 20% 24%, transparent 24% 76%, #080a0b 76% 80%,
+            transparent 80% 88%, #080a0b 88% 92%, transparent 92%),
+        radial-gradient(ellipse at 50% 78%, #070809 0 23%, transparent 23.5%);
 }
-#asset-viewer-info {
-    text-align: left;
-    padding: 10px 4px;
+
+.brand {
+    color: #d8bd7b;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(54px, 10vw, 104px);
+    font-weight: 900;
+    letter-spacing: .22em;
+    text-shadow: 0 3px 0 #59431f, 0 8px 30px #000, 0 0 24px #b18a45;
 }
-#asset-viewer-info h3 {
-    letter-spacing: 2px;
+
+.tagline {
+    color: #c2ad7c;
+    letter-spacing: .48em;
+    text-transform: uppercase;
 }
-.asset-viewer-stats {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
-    margin: 14px 0;
+
+.menu {
+    width: min(360px, 88vw);
+    padding: 22px;
+    border: 1px solid rgba(190,157,91,.55);
+    background: linear-gradient(145deg, rgba(12,13,12,.94), rgba(29,25,18,.92));
+    box-shadow: 0 18px 55px #000, inset 0 0 25px rgba(180,143,72,.08);
 }
-.asset-viewer-stats div {
+
+.menu-button, #play {
+    border: 1px solid #927744;
+    border-radius: 2px;
+    background: linear-gradient(180deg, #302a1e, #171611);
+    color: #e8d5a4;
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: bold;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    transition: .18s ease;
+}
+
+.menu-button:hover:enabled, #play:hover:enabled {
+    border-color: #f0d28b;
+    color: #fff0c5;
+    background: linear-gradient(180deg, #594626, #292015);
+    box-shadow: 0 0 18px rgba(195,155,75,.28);
+    transform: translateY(-1px);
+}
+
+#play {
+    margin-top: 0;
+    width: 100%;
+    min-width: 0;
+    padding: 15px 20px;
+}
+
+#loading {
+    color: #c4ad7b;
+}
+
+#solo-panel, #settings-panel {
+    color: #e8dcc0;
+    background: linear-gradient(145deg, rgba(13,14,12,.97), rgba(34,29,20,.97));
+    border: 1px solid #927744;
+    box-shadow: 0 18px 55px #000;
+}
+
+#solo-panel button, #settings-panel button {
+    border-color: #927744;
+    background: #211d15;
+    color: #ead8ac;
+}
+
+#gambit-hamburger {
+    border: 1px solid #b99a55;
+    border-radius: 2px;
+    background: linear-gradient(145deg, #46371f, #17140e);
+    box-shadow: 0 0 18px rgba(0,0,0,.65);
+}
+
+#gambit-menu-panel {
+    border: 1px solid #a98a4b;
+    border-radius: 2px;
+    background: rgba(13,13,11,.97);
+    box-shadow: 0 12px 38px #000;
+}
+
+.gambit-menu-title {
+    color: #d8bd7b;
+    text-shadow: 0 2px 12px #000;
+}
+
+.gambit-menu-subtitle {
+    color: #bda36d;
+}
+
+#gambit-menu-panel button {
+    border: 1px solid #927744;
+    border-radius: 2px;
+    background: #211d15;
+    color: #ead8ac;
+    padding: 12px;
+    font-family: Georgia, serif;
+    letter-spacing: .12em;
+    cursor: pointer;
+}
+
+#gambit-menu-panel button:hover {
+    background: #4a3920;
+    color: #fff0c5;
+}
+
+
+/* GAMBIT UNIFIED ROYAL THEME */
+:root {
+    --gambit-gold: #d8bd7b;
+    --gambit-gold-light: #f1dfad;
+    --gambit-gold-dark: #80683c;
+    --gambit-panel: rgba(12, 12, 10, .96);
+    --gambit-panel-inner: rgba(29, 26, 19, .96);
+    --gambit-border: rgba(190, 158, 94, .65);
+}
+
+body {
+    color: #e8dcc0;
+    font-family: Georgia, "Times New Roman", serif;
+}
+
+.brand, .gambit-menu-title {
+    color: var(--gambit-gold);
+    font-family: Georgia, "Times New Roman", serif;
+    letter-spacing: .18em;
+    text-shadow: 0 0 18px rgba(216, 189, 123, .35), 0 3px 8px #000;
+}
+
+.tagline, .gambit-menu-subtitle {
+    color: #bda875;
+    letter-spacing: .3em;
+}
+
+#main-menu {
     display: flex;
     flex-direction: column;
-    gap: 5px;
-    padding: 12px 6px;
+    align-items: stretch;
+    gap: 15px;
+    width: min(390px, calc(100vw - 36px));
+    padding: 30px 34px;
+    box-sizing: border-box;
+    border: 1px solid var(--gambit-border);
+    border-radius: 20px;
+    background: var(--gambit-panel);
+    box-shadow: 0 18px 55px #000, inset 0 0 28px rgba(190, 158, 94, .045);
+}
+
+#main-menu button,
+#solo-panel button,
+#settings-panel button,
+#solo-slots button,
+#solo-actions button,
+#gambit-menu-panel button,
+#error button {
+    min-height: 46px;
+    padding: 12px 18px;
+    border: 1px solid var(--gambit-gold-dark);
+    border-radius: 7px;
+    background: linear-gradient(180deg, #30291c, #15130e);
+    color: var(--gambit-gold-light);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: .13em;
+    text-shadow: 0 1px 3px #000;
+    box-shadow: inset 0 1px rgba(255,255,255,.045), 0 5px 15px rgba(0,0,0,.4);
+    cursor: pointer;
+    transition: background .18s ease, border-color .18s ease,
+                color .18s ease, transform .18s ease;
+}
+
+#main-menu button:hover:enabled,
+#solo-panel button:hover:enabled,
+#settings-panel button:hover:enabled,
+#solo-slots button:hover:enabled,
+#solo-actions button:hover:enabled,
+#gambit-menu-panel button:hover:enabled,
+#error button:hover:enabled {
+    background: linear-gradient(180deg, #594729, #292014);
+    border-color: var(--gambit-gold);
+    color: #fff3cf;
+    transform: translateY(-1px);
+}
+
+#main-menu button:disabled,
+#solo-panel button:disabled {
+    opacity: .48;
+    cursor: not-allowed;
+}
+
+#solo-panel, #settings-panel {
+    box-sizing: border-box;
+    width: min(560px, calc(100vw - 30px));
+    max-height: min(75vh, 720px);
+    overflow-y: auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 17px;
+    padding: 28px;
+    border: 1px solid var(--gambit-border);
+    border-radius: 18px;
+    background: linear-gradient(145deg, var(--gambit-panel), var(--gambit-panel-inner));
+    color: #e8dcc0;
+    box-shadow: 0 18px 55px #000, inset 0 0 25px rgba(190,158,94,.05);
+}
+
+#solo-panel h2, #settings-panel h2 {
+    margin: 0 0 5px;
+    color: var(--gambit-gold);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 25px;
+    letter-spacing: .14em;
     text-align: center;
-    background: rgba(75, 65, 145, .2);
-    border: 1px solid rgba(150, 130, 255, .25);
-    border-radius: 8px;
+    text-shadow: 0 2px 10px #000;
 }
-.asset-viewer-stats strong {
-    color: #fff;
-    font-size: 1.25rem;
+
+#solo-panel p, #settings-panel p {
+    color: #c5b58e;
+    line-height: 1.5;
+    text-align: center;
 }
-.asset-viewer-stats span,
-.asset-viewer-note {
-    color: #b9b7d4;
-    font-size: .85rem;
+
+#solo-slots {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
 }
-#asset-viewer-back {
-    margin-top: 12px;
+
+#solo-slots button {
+    min-width: 0;
+    letter-spacing: .06em;
 }
-@media (max-width: 600px) {
-    #asset-viewer {
-        padding: 12px;
-        max-height: 82vh;
+
+#solo-slots button.selected {
+    border-color: #f0d18b;
+    background: linear-gradient(180deg, #67502b, #302315);
+    color: #fff1c8;
+    box-shadow: 0 0 14px rgba(216,189,123,.18);
+}
+
+#solo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+}
+
+#solo-actions button {
+    flex: 1 1 145px;
+}
+
+.setting-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(145px, 1fr);
+    align-items: center;
+    gap: 18px;
+    width: 100%;
+    min-height: 48px;
+    color: #e3d3ad;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 15px;
+}
+
+.setting-row select,
+.setting-row input {
+    box-sizing: border-box;
+    width: 100%;
+    accent-color: #c5a45e;
+}
+
+.setting-row select {
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid var(--gambit-gold-dark);
+    border-radius: 6px;
+    background: #17150f;
+    color: var(--gambit-gold-light);
+    font-family: Georgia, "Times New Roman", serif;
+}
+
+.setting-row select option {
+    background: #17150f;
+    color: #eadbb8;
+}
+
+.setting-row input[type="range"] {
+    cursor: pointer;
+}
+
+#settings-back {
+    width: 100%;
+}
+
+#settings-status, #solo-status {
+    min-height: 18px;
+    margin: 0;
+    color: var(--gambit-gold);
+}
+
+#gambit-menu-panel {
+    border: 1px solid var(--gambit-border);
+    border-radius: 16px;
+    background: linear-gradient(145deg, rgba(10,10,8,.98), rgba(35,29,19,.97));
+    box-shadow: 0 15px 45px #000, inset 0 0 25px rgba(190,158,94,.06);
+}
+
+#gambit-menu-panel button {
+    width: 100%;
+    margin-top: 10px;
+}
+
+#gambit-hamburger {
+    border: 1px solid var(--gambit-gold-dark);
+    background: rgba(15,13,9,.92);
+}
+
+#gambit-hamburger span {
+    background: var(--gambit-gold);
+}
+
+#error {
+    color: #e8dcc0;
+}
+
+#error h1 {
+    color: var(--gambit-gold);
+    letter-spacing: .16em;
+}
+
+@media (max-width: 520px) {
+    #solo-panel, #settings-panel {
+        padding: 20px 16px;
     }
-    #asset-viewer-stage {
-        height: 42vh;
-        min-height: 220px;
+
+    .setting-row {
+        grid-template-columns: 1fr;
+        gap: 7px;
+        padding: 5px 0;
     }
-    .asset-viewer-stats {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    #solo-slots {
+        grid-template-columns: 1fr;
     }
 }
 
 </style>
-\n</head>
+</head>
 
 <body>
 
@@ -549,15 +836,15 @@ html, body {
     <div class="tagline">ENTER THE WORLD</div>
     <div id="main-menu" class="menu">
         <button id="play" class="menu-button" disabled>LOADING...</button>
-        <button id="multiplayer" class="menu-button">MULTIPLAYER</button>
-        <button id="lan" class="menu-button">LAN</button>
+        
+        
         <button id="settings" class="menu-button">SETTINGS</button>
-        <button id="asset-viewer-button" class="menu-button">ASSET VIEWER</button>
+        
         <button id="quit-game" class="menu-button">QUIT GAME</button>
     </div>
 
     <div id="solo-panel">
-        <h2>SOLO ADVENTURE</h2>
+        <h2>PLAY</h2>
         <p>Select one of your six independent local save slots.</p>
         <div id="solo-slots"></div>
         <div id="solo-actions">
@@ -604,53 +891,11 @@ html, body {
     </div>
 
 
-    <div id="asset-viewer" style="display:none">
-        <h2>GAMBIT ASSET VIEWER</h2>
-        <p>Inspect generated 3D assets. Drag to rotate and scroll to zoom.</p>
+    
 
-        <div id="asset-viewer-stage">
-            <canvas id="asset-viewer-canvas"></canvas>
-            <div id="asset-viewer-loading">Preparing 3D viewer...</div>
-        </div>
+    
 
-        <div id="asset-viewer-info">
-            <h3>ELDORIA — GENERATED WORLD</h3>
-            <p id="asset-viewer-status" aria-live="polite">Waiting to load model...</p>
-            <div class="asset-viewer-stats">
-                <div><strong id="asset-stat-meshes">—</strong><span>Meshes</span></div>
-                <div><strong id="asset-stat-materials">—</strong><span>Materials</span></div>
-                <div><strong id="asset-stat-triangles">—</strong><span>Triangles</span></div>
-                <div><strong id="asset-stat-animations">—</strong><span>Animations</span></div>
-            </div>
-            <p id="asset-viewer-dimensions">Dimensions: —</p>
-            <p class="asset-viewer-note">
-                This is a generated static GLB model. Rigging and animated character
-                assets are not included in this model.
-            </p>
-        </div>
-
-        <button id="asset-viewer-back" class="menu-button back-menu">BACK TO MENU</button>
-    </div>
-
-    <div id="multiplayer-panel" class="network-panel">
-        <h2>ONLINE MULTIPLAYER</h2>
-        <p>Create an online room or join a friend's room.</p>
-        <button id="online-host" class="menu-button">HOST ONLINE ROOM</button>
-        <input id="online-code" placeholder="Enter room code" maxlength="12">
-        <button id="online-join" class="menu-button">JOIN ONLINE ROOM</button>
-        <button class="menu-button back-menu">BACK</button>
-        <p id="online-status"></p>
-    </div>
-
-    <div id="lan-panel" class="network-panel">
-        <h2>LOCAL NETWORK</h2>
-        <p>Play with someone connected to your local network.</p>
-        <button id="lan-host" class="menu-button">HOST LAN GAME</button>
-        <input id="lan-code" placeholder="Enter room code" maxlength="12">
-        <button id="lan-join" class="menu-button">JOIN LAN GAME</button>
-        <button class="menu-button back-menu">BACK</button>
-        <p id="lan-status"></p>
-    </div>
+    
 
     <div id="loading">Preparing your adventure</div>
 </div>
@@ -667,43 +912,11 @@ html, body {
         <div class="gambit-menu-subtitle">GAME MENU</div>
         <button id="gambit-resume">RESUME GAME</button>
         <button id="gambit-fullscreen">FULLSCREEN</button>
-        <button id="gambit-menu-leave">LEAVE SESSION</button>
+        <button id="gambit-menu-leave">SAVE &amp; QUIT</button>
     </div>
 </div>
 
-<div id="gambit-room-display" style="
-    display:none;
-    position:fixed;
-    left:18px;
-    bottom:18px;
-    z-index:10000;
-    background:rgba(10,15,25,0.92);
-    color:#ffffff;
-    border:1px solid #b99a55;
-    border-radius:9px;
-    padding:12px 16px;
-    font-family:Arial,sans-serif;
-    min-width:190px;
-    box-shadow:0 4px 18px rgba(0,0,0,0.45);
-">
-    <div style="font-size:11px;color:#c5ad76;letter-spacing:2px;">
-        GAMBIT MULTIPLAYER
-    </div>
-    <div style="font-size:13px;margin-top:7px;">ROOM CODE</div>
-    <div id="gambit-visible-code" style="
-        font-size:27px;
-        font-weight:bold;
-        letter-spacing:5px;
-        margin:3px 0 7px;
-    ">------</div>
-    <button id="gambit-copy-code" type="button"
-        style="margin:4px 0 8px;padding:6px 10px;cursor:pointer;">
-        COPY ROOM CODE
-    </button>
-    <div id="gambit-visible-region" style="font-size:11px;color:#b8c2d3;">
-        Connecting...
-    </div>
-</div>
+
 
     <canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
 </div>
@@ -737,7 +950,7 @@ var Module = {
 
     onRuntimeInitialized: function() {
         document.getElementById("play").disabled = false;
-        document.getElementById("play").textContent = "SOLO";
+        document.getElementById("play").textContent = "PLAY";
         document.getElementById("loading").textContent = "Ready";
         window.gambitReady = true;
         if (gambitStartWhenReady) startGambitGame();
@@ -793,88 +1006,20 @@ function showGambitError() {
 }
 
 function showMenuPanel(panelId) {
-    if (panelId !== "asset-viewer" &&
-        typeof stopGambitAssetViewer === "function") {
-        stopGambitAssetViewer();
-    }
-
-    [
-        "main-menu", "solo-panel", "settings-panel",
-        "multiplayer-panel", "lan-panel", "asset-viewer"
-    ].forEach(function(id) {
+    ["main-menu", "solo-panel", "settings-panel"].forEach(function(id) {
         const panel = document.getElementById(id);
-        if (panel) panel.style.display = "none";
+        if (panel) panel.style.display = id === panelId ? "flex" : "none";
     });
-
-    const selected = document.getElementById(panelId);
-    if (selected) {
-        selected.style.display =
-            panelId === "main-menu" ? "flex" :
-            panelId === "multiplayer-panel" || panelId === "lan-panel"
-                ? "flex" : "block";
-    }
 }
 
 function returnToMainMenu() {
-    if (typeof closeGambitGameMenu === "function") closeGambitGameMenu();
-    document.getElementById("game").style.display = "none";
-    document.getElementById("launch").style.display = "flex";
-    document.getElementById("multiplayer-panel").style.display = "none";
-    document.getElementById("lan-panel").style.display = "none";
-    document.getElementById("solo-panel").style.display = "none";
-    document.getElementById("settings-panel").style.display = "none";
-    document.getElementById("asset-viewer").style.display = "none";
-    if (typeof stopGambitAssetViewer === "function") stopGambitAssetViewer();
-    document.getElementById("main-menu").style.display = "flex";
-    setLeaveButtonVisible(false);
+    const game = document.getElementById("game");
+    const launch = document.getElementById("launch");
+    if (game) game.style.display = "none";
+    if (launch) launch.style.display = "flex";
+    closeGambitGameMenu();
+    showMenuPanel("main-menu");
 }
-
-document.getElementById("play").addEventListener("click", function() {
-    showMenuPanel("solo-panel");
-    renderSoloSlots();
-});
-
-document.getElementById("multiplayer").addEventListener("click", function() {
-    showMenuPanel("multiplayer-panel");
-});
-
-document.getElementById("lan").addEventListener("click", function() {
-    showMenuPanel("lan-panel");
-});
-
-document.getElementById("asset-viewer-button").addEventListener("click", function() {
-    showMenuPanel("asset-viewer");
-    startGambitAssetViewer();
-});
-
-document.getElementById("quit-game").addEventListener("click", function() {
-    if (gambitSocket && gambitSocket.readyState === WebSocket.OPEN) {
-        gambitSocket.close();
-        gambitSocket = null;
-    }
-
-    window.close();
-
-    setTimeout(function() {
-        if (!window.closed) {
-            document.getElementById("loading").textContent =
-                "Your browser blocked automatic closing. Please close this tab.";
-            document.getElementById("loading").style.display = "block";
-        }
-    }, 300);
-});
-
-document.querySelectorAll(".back-menu").forEach(function(button) {
-    button.addEventListener("click", returnToMainMenu);
-});
-
-
-
-// GAMBIT SOLO SLOT SELECTION
-// This stores slot metadata locally. Actual gameplay save/load integration
-// with the C++ engine is a separate step and is not claimed here.
-const GAMBIT_SOLO_SLOT_COUNT = 6;
-let gambitSelectedSoloSlot = 0;
 
 function soloSlotKey(slot) {
     return "gambit_solo_slot_" + slot;
@@ -1054,209 +1199,12 @@ document.getElementById("settings-back").addEventListener("click", function() {
 });
 
 
-// GAMBIT room connection
-let gambitSocket = null;
-let gambitRoomMode = null;
-let gambitRoomCode = null;
-let gambitPendingAction = null;
-
-function updateGambitRoomDisplay(code, region) {
-    const panel = document.getElementById("gambit-room-display");
-    document.getElementById("gambit-visible-code").textContent = code || "------";
-    document.getElementById("gambit-visible-region").textContent =
-        "Region: " + (region || "Unknown");
-    panel.style.display = code ? "block" : "none";
-}
-
-const gambitCopyButton = document.getElementById("gambit-copy-code");
-if (gambitCopyButton) {
-gambitCopyButton.addEventListener("click", function() {
-    if (!gambitRoomCode) return;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(gambitRoomCode)
-            .then(() => this.textContent = "COPIED!")
-            .catch(() => this.textContent = gambitRoomCode);
-    } else {
-        this.textContent = gambitRoomCode;
-    }
-});
-}
-
-function setNetworkStatus(mode, message) {
-    const id = mode === "lan" ? "lan-status" : "online-status";
-    document.getElementById(id).textContent = message;
-}
-
-function connectGambitRoom(mode, action, code) {
-    if (gambitSocket && gambitSocket.readyState === WebSocket.OPEN) {
-        setNetworkStatus(mode, "Already connected to a room. Leave or refresh to reconnect.");
-        return;
-    }
-
-    const protocol = location.protocol === "https:" ? "wss:" : "ws:";
-    const socketURL = protocol + "//" + location.host + "/ws";
-
-    gambitRoomMode = mode;
-    gambitPendingAction = { type: action, code: code };
-
-    setNetworkStatus(mode, "Connecting to GAMBIT server...");
-
-    const socket = new WebSocket(socketURL);
-    gambitSocket = socket;
-
-    socket.onopen = function() {
-        if (gambitSocket !== socket) return;
-        socket.send(JSON.stringify(gambitPendingAction));
-    };
-
-    socket.onmessage = function(event) {
-        if (gambitSocket !== socket) return;
-
-        let data;
-        try {
-            data = JSON.parse(event.data);
-        } catch (error) {
-            setNetworkStatus(mode, "Invalid server response.");
-            return;
-        }
-
-        if (data.type === "created" || data.type === "joined") {
-            gambitRoomCode = data.code;
-            updateGambitRoomDisplay(data.code, data.region);
-            setLeaveButtonVisible(true);
-
-            const role = data.type === "created" ? "HOSTING" : "JOINED";
-            const region = data.region || "Unknown";
-
-            setNetworkStatus(
-                mode,
-                role + " ROOM " + data.code +
-                " | Region: " + region +
-                " | Share this code with your friends."
-            );
-
-            console.log("GAMBIT room ready:", data);
-            // Automatically enter the game after successfully hosting or joining.
-            startGambitGame();
-        } else if (data.type === "peer_joined") {
-            setNetworkStatus(
-                mode,
-                "Room " + gambitRoomCode + " — a player joined (" + data.peer_id + ")."
-            );
-        } else if (data.type === "peer_left") {
-            setNetworkStatus(
-                mode,
-                "A player disconnected from room " + gambitRoomCode + "."
-            );
-        } else if (data.type === "host_left") {
-            setNetworkStatus(mode, "The host ended the session.");
-            gambitRoomCode = null;
-            if (gambitSocket === socket) gambitSocket = null;
-            socket.close();
-            updateGambitRoomDisplay("", "");
-            setLeaveButtonVisible(false);
-            returnToMainMenu();
-        } else if (data.type === "left") {
-            gambitRoomCode = null;
-            updateGambitRoomDisplay("", "");
-            setLeaveButtonVisible(false);
-            socket.close();
-            returnToMainMenu();
-        } else if (data.type === "error") {
-            setNetworkStatus(mode, "Error: " + data.message);
-        } else if (data.type === "signal") {
-            // WebRTC signaling messages will be handled by the peer connection layer.
-            window.dispatchEvent(new CustomEvent("gambit-signal", { detail: data }));
-        }
-    };
-
-    socket.onerror = function() {
-        if (gambitSocket === socket) {
-            setNetworkStatus(
-                mode,
-                "Could not connect. Check that the GAMBIT server is running."
-            );
-        }
-    };
-
-    socket.onclose = function() {
-        if (gambitSocket === socket) {
-            gambitSocket = null;
-            gambitPendingAction = null;
-            gambitRoomCode = null;
-            updateGambitRoomDisplay("", "");
-            setLeaveButtonVisible(false);
-            setNetworkStatus(mode, "Disconnected from the GAMBIT server.");
-        }
-    };
-}
-
-document.getElementById("online-host").addEventListener("click", function() {
-    connectGambitRoom("online", "create", "");
-});
-
-document.getElementById("online-join").addEventListener("click", function() {
-    const code = document.getElementById("online-code").value.trim().toUpperCase();
-
-    if (!code) {
-        setNetworkStatus("online", "Enter your friend's room code first.");
-        return;
-    }
-
-    connectGambitRoom("online", "join", code);
-});
-
-document.getElementById("lan-host").addEventListener("click", function() {
-    connectGambitRoom("lan", "create", "");
-});
-
-document.getElementById("lan-join").addEventListener("click", function() {
-    const code = document.getElementById("lan-code").value.trim().toUpperCase();
-
-    if (!code) {
-        setNetworkStatus("lan", "Enter your friend's LAN room code first.");
-        return;
-    }
-
-    connectGambitRoom("lan", "join", code);
-});
-
-
-// Leave the current multiplayer/LAN session.
-function leaveGambitRoom() {
-    const socket = gambitSocket;
-    const mode = gambitRoomMode || "online";
-
-    setLeaveButtonVisible(false);
-
-    // Solo mode: no server room is involved.
-    if (!socket) {
-        gambitRoomCode = null;
-        updateGambitRoomDisplay("", "");
-        returnToMainMenu();
-        return;
-    }
-
-    setNetworkStatus(mode, "Leaving session...");
-
-    if (socket.readyState === WebSocket.OPEN) {
-        socket.send(JSON.stringify({ type: "leave" }));
-    } else {
-        gambitSocket = null;
-        gambitRoomCode = null;
-        updateGambitRoomDisplay("", "");
-        socket.close();
-        returnToMainMenu();
-    }
-}
-
-
 // GAMBIT in-game hamburger menu.
 const gambitHamburger = document.getElementById("gambit-hamburger");
 const gambitMenuPanel = document.getElementById("gambit-menu-panel");
 
 function setLeaveButtonVisible(visible) {
-    gambitHamburger.style.display = visible ? "flex" : "none";
+    gambitHamburger.style.display = "flex";
 }
 
 function closeGambitGameMenu() {
@@ -1287,198 +1235,29 @@ document.getElementById("gambit-fullscreen").addEventListener("click", function(
 
 document.getElementById("gambit-menu-leave").addEventListener("click", function() {
     closeGambitGameMenu();
-    leaveGambitRoom();
-});
 
-
-// GAMBIT ASSET VIEWER
-// Uses Three.js from a free CDN; this viewer is separate from the game renderer.
-let gambitAssetViewer = null;
-let gambitAssetViewerLoading = false;
-
-function stopGambitAssetViewer() {
-    if (gambitAssetViewer && gambitAssetViewer.renderer) {
-        gambitAssetViewer.renderer.setAnimationLoop(null);
-    }
-}
-
-async function startGambitAssetViewer() {
-    const status = document.getElementById("asset-viewer-status");
-    const loading = document.getElementById("asset-viewer-loading");
-    const canvas = document.getElementById("asset-viewer-canvas");
-
-    if (gambitAssetViewer && gambitAssetViewer.renderer) {
-        gambitAssetViewer.renderer.setAnimationLoop(() => {
-            gambitAssetViewer.renderer.render(
-                gambitAssetViewer.scene, gambitAssetViewer.camera
-            );
-        });
+    const slot = window.gambitActiveSoloSlot;
+    if (!slot) {
+        alert("No active PLAY save slot is selected. Gameplay progress has not been saved.");
         return;
     }
-    if (gambitAssetViewerLoading) return;
 
-    gambitAssetViewerLoading = true;
-    loading.style.display = "grid";
-    loading.textContent = "Loading Three.js and Eldoria model...";
-    status.textContent = "Loading 3D libraries...";
-
+    // This records the exit time only. Full gameplay-state saving is not yet
+    // connected to the browser's six-slot save system.
     try {
-        const base = "https://cdn.jsdelivr.net/npm/three@0.180.0";
-        const [THREE, loaderModule] = await Promise.all([
-            import(base + "/build/three.module.js"),
-            import(base + "/examples/jsm/loaders/GLTFLoader.js")
-        ]);
-
-        const renderer = new THREE.WebGLRenderer({
-            canvas,
-            antialias: true,
-            alpha: false
-        });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        renderer.outputColorSpace = THREE.SRGBColorSpace;
-        renderer.setClearColor(0x090a18, 1);
-
-        const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x090a18);
-
-        const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100000);
-        const ambient = new THREE.HemisphereLight(0xcbd6ff, 0x252033, 2.0);
-        scene.add(ambient);
-
-        const keyLight = new THREE.DirectionalLight(0xffffff, 2.5);
-        keyLight.position.set(300, 500, 250);
-        scene.add(keyLight);
-
-        const fillLight = new THREE.DirectionalLight(0x718cff, 1.0);
-        fillLight.position.set(-300, 150, -250);
-        scene.add(fillLight);
-
-        const viewer = {
-            THREE, renderer, scene, camera,
-            target: new THREE.Vector3(),
-            radius: 500,
-            theta: Math.PI / 4,
-            phi: Math.PI / 3,
-            model: null
-        };
-        gambitAssetViewer = viewer;
-
-        const resize = () => {
-            const rect = canvas.getBoundingClientRect();
-            if (!rect.width || !rect.height) return;
-            renderer.setSize(rect.width, rect.height, false);
-            camera.aspect = rect.width / rect.height;
-            camera.updateProjectionMatrix();
-        };
-        new ResizeObserver(resize).observe(canvas);
-        resize();
-
-        const updateCamera = () => {
-            viewer.phi = Math.max(0.08, Math.min(Math.PI - 0.08, viewer.phi));
-            camera.position.set(
-                viewer.target.x + viewer.radius * Math.sin(viewer.phi) * Math.sin(viewer.theta),
-                viewer.target.y + viewer.radius * Math.cos(viewer.phi),
-                viewer.target.z + viewer.radius * Math.sin(viewer.phi) * Math.cos(viewer.theta)
-            );
-            camera.lookAt(viewer.target);
-        };
-
-        let dragging = false;
-        let lastX = 0;
-        let lastY = 0;
-        canvas.addEventListener("pointerdown", event => {
-            dragging = true;
-            lastX = event.clientX;
-            lastY = event.clientY;
-            canvas.setPointerCapture(event.pointerId);
-        });
-        canvas.addEventListener("pointerup", () => dragging = false);
-        canvas.addEventListener("pointercancel", () => dragging = false);
-        canvas.addEventListener("pointermove", event => {
-            if (!dragging) return;
-            viewer.theta -= (event.clientX - lastX) * 0.008;
-            viewer.phi -= (event.clientY - lastY) * 0.008;
-            lastX = event.clientX;
-            lastY = event.clientY;
-            updateCamera();
-        });
-        canvas.addEventListener("wheel", event => {
-            event.preventDefault();
-            viewer.radius *= event.deltaY > 0 ? 1.12 : 0.89;
-            viewer.radius = Math.max(2, Math.min(100000, viewer.radius));
-            updateCamera();
-        }, { passive: false });
-
-        status.textContent = "Loading Eldoria GLB model...";
-        const loader = new loaderModule.GLTFLoader();
-        const gltf = await loader.loadAsync(
-            "/Assets/Generated/Eldoria_AssetForge.glb"
-        );
-
-        const model = gltf.scene;
-        scene.add(model);
-        viewer.model = model;
-
-        const bounds = new THREE.Box3().setFromObject(model);
-        const size = bounds.getSize(new THREE.Vector3());
-        const center = bounds.getCenter(new THREE.Vector3());
-        model.position.sub(center);
-        viewer.target.set(0, 0, 0);
-
-        const maxDimension = Math.max(size.x, size.y, size.z, 1);
-        viewer.radius = maxDimension * 1.65;
-        camera.near = Math.max(0.01, maxDimension / 10000);
-        camera.far = maxDimension * 100;
-        camera.updateProjectionMatrix();
-        updateCamera();
-
-        let meshes = 0;
-        let triangles = 0;
-        const materials = new Set();
-        let animations = gltf.animations ? gltf.animations.length : 0;
-
-        model.traverse(object => {
-            if (!object.isMesh) return;
-            meshes++;
-            if (object.material) {
-                for (const material of Array.isArray(object.material)
-                    ? object.material : [object.material]) {
-                    materials.add(material);
-                }
-            }
-            if (object.geometry) {
-                const geometry = object.geometry;
-                const count = geometry.index
-                    ? geometry.index.count
-                    : (geometry.attributes.position
-                        ? geometry.attributes.position.count : 0);
-                triangles += Math.floor(count / 3);
-            }
-        });
-
-        document.getElementById("asset-stat-meshes").textContent = meshes.toLocaleString();
-        document.getElementById("asset-stat-materials").textContent = materials.size.toLocaleString();
-        document.getElementById("asset-stat-triangles").textContent = triangles.toLocaleString();
-        document.getElementById("asset-stat-animations").textContent = animations.toLocaleString();
-        document.getElementById("asset-viewer-dimensions").textContent =
-            "Dimensions: " + size.x.toFixed(1) + " × " +
-            size.y.toFixed(1) + " × " + size.z.toFixed(1) + " model units";
-
-        status.textContent = "Eldoria model loaded successfully.";
-        loading.style.display = "none";
-
-        renderer.setAnimationLoop(() => renderer.render(scene, camera));
+        const key = "gambit_solo_slot_" + slot;
+        const record = JSON.parse(localStorage.getItem(key) || "null");
+        if (record) {
+            record.lastExitAt = new Date().toISOString();
+            localStorage.setItem(key, JSON.stringify(record));
+        }
     } catch (error) {
-        console.error("GAMBIT Asset Viewer error:", error);
-        status.textContent =
-            "Could not load the 3D viewer or model. Check the server, internet connection, and browser WebGL support.";
-        loading.textContent = "Asset Viewer unavailable — see status below.";
-        loading.style.display = "grid";
-        gambitAssetViewer = null;
-    } finally {
-        gambitAssetViewerLoading = false;
+        console.error("Could not update Solo slot metadata:", error);
     }
-}
+
+    alert("Slot metadata updated. Full gameplay progress saving is not connected yet.");
+    returnToMainMenu();
+});
 
 
 </script>

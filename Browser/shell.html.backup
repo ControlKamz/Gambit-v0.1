@@ -176,8 +176,371 @@ html, body {
 
 #error h1 { letter-spacing: 0.2em; }
 #error p { color: #aab5c8; }
+
+/* GAMBIT IN-GAME HAMBURGER MENU */
+#gambit-game-menu {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    z-index: 20000;
+}
+
+#gambit-hamburger {
+    display: none;
+    width: 54px;
+    height: 48px;
+    padding: 10px;
+    border: 1px solid rgba(160,120,255,.7);
+    border-radius: 9px;
+    background: linear-gradient(135deg, #bd204b, #3158df 55%, #8735d5);
+    box-shadow: 0 0 18px rgba(105,55,255,.45);
+    cursor: pointer;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+}
+
+#gambit-hamburger span {
+    display: block;
+    height: 3px;
+    width: 100%;
+    border-radius: 4px;
+    background: white;
+    box-shadow: 0 0 7px rgba(255,255,255,.65);
+}
+
+#gambit-menu-panel {
+    display: none;
+    width: min(290px, calc(100vw - 36px));
+    margin-top: 12px;
+    padding: 24px 18px;
+    border: 1px solid rgba(155,115,255,.55);
+    border-radius: 14px;
+    background:
+        radial-gradient(circle at 0% 0%, rgba(220,30,75,.25), transparent 48%),
+        radial-gradient(circle at 100% 100%, rgba(70,65,255,.3), transparent 50%),
+        rgba(10,8,28,.96);
+    box-shadow: 0 0 30px rgba(90,45,255,.35);
+    backdrop-filter: blur(15px);
+}
+
+#gambit-menu-panel.open {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.gambit-menu-title {
+    text-align: center;
+    font-size: 29px;
+    font-weight: 900;
+    letter-spacing: 5px;
+    color: white;
+    text-shadow: 0 0 12px #d22b70, 0 0 22px #654cff;
+}
+
+.gambit-menu-subtitle {
+    text-align: center;
+    color: #b9a6ff;
+    font-size: 10px;
+    letter-spacing: 4px;
+    margin-bottom: 12px;
+}
+
+#gambit-menu-panel button {
+    width: 100%;
+    padding: 14px 10px;
+    color: white;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    border: 1px solid rgba(255,255,255,.3);
+    border-radius: 7px;
+    background: linear-gradient(105deg, #bd204b, #3158df 55%, #8735d5);
+    cursor: pointer;
+}
+
+#gambit-menu-panel button:hover {
+    filter: brightness(1.3);
+    box-shadow: 0 0 15px rgba(100,90,255,.55);
+}
+
+
+/* GAMBIT KEEP MENU BUTTON COLOURS ON HOVER */
+#main-menu button:hover,
+#main-menu button:focus,
+#main-menu button:active {
+    color: inherit !important;
+    background-image: inherit !important;
+    background-color: inherit !important;
+    filter: brightness(1.12) !important;
+    outline-color: currentColor;
+}
+
+#main-menu button {
+    transition: filter 0.18s ease, transform 0.18s ease;
+}
+
+#main-menu button:hover {
+    transform: translateY(-2px);
+}
+#solo-panel, #settings-panel {
+    display: none;
+    width: min(440px, 94vw);
+    max-height: 72vh;
+    overflow-y: auto;
+    padding: 22px;
+    border: 1px solid rgba(150,105,255,.4);
+    border-radius: 16px;
+    background: rgba(12,10,32,.94);
+    box-shadow: 0 0 30px rgba(90,45,255,.25);
+}
+
+#solo-slots {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    width: 100%;
+}
+
+#solo-slots button, #solo-actions button,
+#settings-panel button, #settings-panel select {
+    padding: 12px;
+    border: 1px solid rgba(255,255,255,.35);
+    border-radius: 7px;
+    color: white;
+    background: linear-gradient(110deg,#713052,#3158a8 60%,#6335a5);
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#solo-slots button.selected {
+    outline: 2px solid #f4d477;
+    background: linear-gradient(110deg,#9a7130,#465bb5);
+}
+
+#solo-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    width: 100%;
+    margin-top: 14px;
+}
+
+#solo-actions button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+.setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 15px 0;
+    text-align: left;
+    color: #e6eaff;
+}
+
+.setting-row input, .setting-row select {
+    max-width: 48%;
+}
+
+@media (max-width: 600px) {
+    #solo-panel, #settings-panel {
+        max-height: 68vh;
+        padding: 15px;
+    }
+}
+
+/* GAMBIT RED BLUE PURPLE MENU THEME */
+
+#launch {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 12% 20%, rgba(255, 25, 65, .28), transparent 42%),
+        radial-gradient(ellipse at 85% 18%, rgba(30, 95, 255, .32), transparent 42%),
+        radial-gradient(ellipse at 55% 100%, rgba(155, 35, 255, .35), transparent 48%),
+        linear-gradient(135deg, #090817, #11102c 48%, #210b2c);
+}
+
+#launch::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        linear-gradient(115deg, transparent 30%, rgba(255,255,255,.035), transparent 70%);
+}
+
+#main-menu {
+    position: relative;
+    z-index: 1;
+    background: rgba(9, 8, 25, .58);
+    border: 1px solid rgba(150, 105, 255, .35);
+    border-radius: 20px;
+    padding: 35px;
+    box-shadow:
+        0 0 35px rgba(100, 35, 255, .18),
+        0 0 70px rgba(20, 90, 255, .12),
+        inset 0 0 25px rgba(255, 255, 255, .025);
+    backdrop-filter: blur(14px);
+}
+
+#main-menu h1,
+#main-menu h2 {
+    color: #fff;
+    text-shadow:
+        0 0 10px rgba(255, 45, 85, .65),
+        0 0 24px rgba(90, 75, 255, .7);
+}
+
+#main-menu button {
+    min-width: 190px;
+    padding: 14px 25px;
+    margin: 7px;
+    color: white;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border: 1px solid rgba(255,255,255,.35);
+    border-radius: 9px;
+    background: linear-gradient(110deg, #c51d48, #3158df 52%, #8735d5);
+    box-shadow:
+        0 0 12px rgba(65, 85, 255, .3),
+        0 0 20px rgba(190, 35, 100, .2);
+    transition: transform .2s ease, filter .2s ease, box-shadow .2s ease;
+    cursor: pointer;
+}
+
+#main-menu button:hover {
+    transform: translateY(-3px) scale(1.025);
+    filter: brightness(1.25);
+    box-shadow:
+        0 0 18px rgba(50, 110, 255, .65),
+        0 0 30px rgba(190, 35, 150, .45);
+}
+
+#main-menu button:active {
+    transform: scale(.97);
+}
+
+#multiplayer-panel,
+#lan-panel {
+    background:
+        radial-gradient(circle at 10% 10%, rgba(220, 30, 75, .18), transparent 40%),
+        radial-gradient(circle at 90% 90%, rgba(70, 60, 255, .2), transparent 45%),
+        linear-gradient(135deg, #100c25, #171039);
+    color: white;
+}
+
+@media (max-width: 600px) {
+    #main-menu {
+        width: calc(100% - 30px);
+        padding: 20px 10px;
+    }
+
+    #main-menu button {
+        width: 90%;
+        margin: 6px auto;
+    }
+}
+
+/* GAMBIT ASSET VIEWER */
+#asset-viewer {
+    display: none;
+    position: relative;
+    z-index: 2;
+    width: min(1000px, 94vw);
+    max-height: 86vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 22px;
+    margin: 12px auto;
+    color: #f4f2ff;
+    text-align: center;
+    background: rgba(8, 9, 27, .94);
+    border: 1px solid rgba(130, 105, 255, .55);
+    border-radius: 16px;
+    box-shadow: 0 0 35px rgba(70, 60, 255, .2);
+}
+#asset-viewer-stage {
+    position: relative;
+    width: 100%;
+    height: min(52vh, 480px);
+    min-height: 260px;
+    overflow: hidden;
+    background: radial-gradient(ellipse at center, #25254a, #080914 75%);
+    border: 1px solid rgba(150, 135, 255, .35);
+    border-radius: 12px;
+}
+#asset-viewer-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    outline: none;
+}
+#asset-viewer-loading {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: #d8d5ff;
+    background: rgba(8, 9, 27, .72);
+    pointer-events: none;
+}
+#asset-viewer-info {
+    text-align: left;
+    padding: 10px 4px;
+}
+#asset-viewer-info h3 {
+    letter-spacing: 2px;
+}
+.asset-viewer-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin: 14px 0;
+}
+.asset-viewer-stats div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 12px 6px;
+    text-align: center;
+    background: rgba(75, 65, 145, .2);
+    border: 1px solid rgba(150, 130, 255, .25);
+    border-radius: 8px;
+}
+.asset-viewer-stats strong {
+    color: #fff;
+    font-size: 1.25rem;
+}
+.asset-viewer-stats span,
+.asset-viewer-note {
+    color: #b9b7d4;
+    font-size: .85rem;
+}
+#asset-viewer-back {
+    margin-top: 12px;
+}
+@media (max-width: 600px) {
+    #asset-viewer {
+        padding: 12px;
+        max-height: 82vh;
+    }
+    #asset-viewer-stage {
+        height: 42vh;
+        min-height: 220px;
+    }
+    .asset-viewer-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 </style>
-</head>
+\n</head>
 
 <body>
 
@@ -188,6 +551,85 @@ html, body {
         <button id="play" class="menu-button" disabled>LOADING...</button>
         <button id="multiplayer" class="menu-button">MULTIPLAYER</button>
         <button id="lan" class="menu-button">LAN</button>
+        <button id="settings" class="menu-button">SETTINGS</button>
+        <button id="asset-viewer-button" class="menu-button">ASSET VIEWER</button>
+        <button id="quit-game" class="menu-button">QUIT GAME</button>
+    </div>
+
+    <div id="solo-panel">
+        <h2>SOLO ADVENTURE</h2>
+        <p>Select one of your six independent local save slots.</p>
+        <div id="solo-slots"></div>
+        <div id="solo-actions">
+            <button id="solo-continue" disabled>CONTINUE</button>
+            <button id="solo-new">NEW ADVENTURE</button>
+            <button class="menu-button back-menu">BACK</button>
+        </div>
+        <p id="solo-status" aria-live="polite"></p>
+    </div>
+
+    <div id="settings-panel">
+        <h2>SETTINGS</h2>
+        <label class="setting-row">
+            Graphics quality
+            <select id="setting-quality">
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+            </select>
+        </label>
+        <label class="setting-row">
+            Resolution
+            <select id="setting-resolution">
+                <option value="auto">Auto</option>
+                <option value="1280x720">1280 × 720</option>
+                <option value="1600x900">1600 × 900</option>
+                <option value="1920x1080">1920 × 1080</option>
+            </select>
+        </label>
+        <label class="setting-row">
+            Audio volume
+            <input id="setting-volume" type="range" min="0" max="100" value="80">
+        </label>
+        <label class="setting-row">
+            Mouse sensitivity
+            <input id="setting-mouse" type="range" min="1" max="100" value="50">
+        </label>
+        <label class="setting-row">
+            Camera sensitivity
+            <input id="setting-camera" type="range" min="1" max="100" value="50">
+        </label>
+        <button id="settings-back" class="menu-button">BACK</button>
+        <p id="settings-status" aria-live="polite"></p>
+    </div>
+
+
+    <div id="asset-viewer" style="display:none">
+        <h2>GAMBIT ASSET VIEWER</h2>
+        <p>Inspect generated 3D assets. Drag to rotate and scroll to zoom.</p>
+
+        <div id="asset-viewer-stage">
+            <canvas id="asset-viewer-canvas"></canvas>
+            <div id="asset-viewer-loading">Preparing 3D viewer...</div>
+        </div>
+
+        <div id="asset-viewer-info">
+            <h3>ELDORIA — GENERATED WORLD</h3>
+            <p id="asset-viewer-status" aria-live="polite">Waiting to load model...</p>
+            <div class="asset-viewer-stats">
+                <div><strong id="asset-stat-meshes">—</strong><span>Meshes</span></div>
+                <div><strong id="asset-stat-materials">—</strong><span>Materials</span></div>
+                <div><strong id="asset-stat-triangles">—</strong><span>Triangles</span></div>
+                <div><strong id="asset-stat-animations">—</strong><span>Animations</span></div>
+            </div>
+            <p id="asset-viewer-dimensions">Dimensions: —</p>
+            <p class="asset-viewer-note">
+                This is a generated static GLB model. Rigging and animated character
+                assets are not included in this model.
+            </p>
+        </div>
+
+        <button id="asset-viewer-back" class="menu-button back-menu">BACK TO MENU</button>
     </div>
 
     <div id="multiplayer-panel" class="network-panel">
@@ -214,6 +656,21 @@ html, body {
 </div>
 
 <div id="game">
+<div id="gambit-game-menu">
+    <button id="gambit-hamburger" aria-label="Open game menu"
+        aria-expanded="false">
+        <span></span><span></span><span></span>
+    </button>
+
+    <div id="gambit-menu-panel">
+        <div class="gambit-menu-title">GAMBIT</div>
+        <div class="gambit-menu-subtitle">GAME MENU</div>
+        <button id="gambit-resume">RESUME GAME</button>
+        <button id="gambit-fullscreen">FULLSCREEN</button>
+        <button id="gambit-menu-leave">LEAVE SESSION</button>
+    </div>
+</div>
+
 <div id="gambit-room-display" style="
     display:none;
     position:fixed;
@@ -239,18 +696,16 @@ html, body {
         letter-spacing:5px;
         margin:3px 0 7px;
     ">------</div>
+    <button id="gambit-copy-code" type="button"
+        style="margin:4px 0 8px;padding:6px 10px;cursor:pointer;">
+        COPY ROOM CODE
+    </button>
     <div id="gambit-visible-region" style="font-size:11px;color:#b8c2d3;">
         Connecting...
     </div>
-    <button id="gambit-copy-code" style="
-        margin-top:9px;
-        padding:6px 10px;
-        cursor:pointer;
-    ">COPY ROOM CODE</button>
 </div>
 
     <canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
-    <button id="fullscreen">FULLSCREEN</button>
 </div>
 
 <div id="error">
@@ -282,7 +737,7 @@ var Module = {
 
     onRuntimeInitialized: function() {
         document.getElementById("play").disabled = false;
-        document.getElementById("play").textContent = "PLAY";
+        document.getElementById("play").textContent = "SOLO";
         document.getElementById("loading").textContent = "Ready";
         window.gambitReady = true;
         if (gambitStartWhenReady) startGambitGame();
@@ -338,23 +793,45 @@ function showGambitError() {
 }
 
 function showMenuPanel(panelId) {
-    document.getElementById("main-menu").style.display = "none";
-    document.getElementById("multiplayer-panel").style.display = "none";
-    document.getElementById("lan-panel").style.display = "none";
-    document.getElementById(panelId).style.display = "flex";
+    if (panelId !== "asset-viewer" &&
+        typeof stopGambitAssetViewer === "function") {
+        stopGambitAssetViewer();
+    }
+
+    [
+        "main-menu", "solo-panel", "settings-panel",
+        "multiplayer-panel", "lan-panel", "asset-viewer"
+    ].forEach(function(id) {
+        const panel = document.getElementById(id);
+        if (panel) panel.style.display = "none";
+    });
+
+    const selected = document.getElementById(panelId);
+    if (selected) {
+        selected.style.display =
+            panelId === "main-menu" ? "flex" :
+            panelId === "multiplayer-panel" || panelId === "lan-panel"
+                ? "flex" : "block";
+    }
 }
 
 function returnToMainMenu() {
+    if (typeof closeGambitGameMenu === "function") closeGambitGameMenu();
     document.getElementById("game").style.display = "none";
     document.getElementById("launch").style.display = "flex";
     document.getElementById("multiplayer-panel").style.display = "none";
     document.getElementById("lan-panel").style.display = "none";
+    document.getElementById("solo-panel").style.display = "none";
+    document.getElementById("settings-panel").style.display = "none";
+    document.getElementById("asset-viewer").style.display = "none";
+    if (typeof stopGambitAssetViewer === "function") stopGambitAssetViewer();
     document.getElementById("main-menu").style.display = "flex";
     setLeaveButtonVisible(false);
 }
 
 document.getElementById("play").addEventListener("click", function() {
-    startGambitGame();
+    showMenuPanel("solo-panel");
+    renderSoloSlots();
 });
 
 document.getElementById("multiplayer").addEventListener("click", function() {
@@ -365,8 +842,215 @@ document.getElementById("lan").addEventListener("click", function() {
     showMenuPanel("lan-panel");
 });
 
+document.getElementById("asset-viewer-button").addEventListener("click", function() {
+    showMenuPanel("asset-viewer");
+    startGambitAssetViewer();
+});
+
+document.getElementById("quit-game").addEventListener("click", function() {
+    if (gambitSocket && gambitSocket.readyState === WebSocket.OPEN) {
+        gambitSocket.close();
+        gambitSocket = null;
+    }
+
+    window.close();
+
+    setTimeout(function() {
+        if (!window.closed) {
+            document.getElementById("loading").textContent =
+                "Your browser blocked automatic closing. Please close this tab.";
+            document.getElementById("loading").style.display = "block";
+        }
+    }, 300);
+});
+
 document.querySelectorAll(".back-menu").forEach(function(button) {
     button.addEventListener("click", returnToMainMenu);
+});
+
+
+
+// GAMBIT SOLO SLOT SELECTION
+// This stores slot metadata locally. Actual gameplay save/load integration
+// with the C++ engine is a separate step and is not claimed here.
+const GAMBIT_SOLO_SLOT_COUNT = 6;
+let gambitSelectedSoloSlot = 0;
+
+function soloSlotKey(slot) {
+    return "gambit_solo_slot_" + slot;
+}
+
+function readSoloSlot(slot) {
+    try {
+        const value = localStorage.getItem(soloSlotKey(slot));
+        return value ? JSON.parse(value) : null;
+    } catch (error) {
+        console.warn("Could not read Solo slot", slot, error);
+        return null;
+    }
+}
+
+function renderSoloSlots() {
+    const container = document.getElementById("solo-slots");
+    container.textContent = "";
+
+    for (let slot = 1; slot <= GAMBIT_SOLO_SLOT_COUNT; slot++) {
+        const saved = readSoloSlot(slot);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.slot = String(slot);
+        button.textContent = saved
+            ? "SLOT " + slot + " — ADVENTURE STARTED"
+            : "SLOT " + slot + " — EMPTY";
+
+        if (slot === gambitSelectedSoloSlot) {
+            button.classList.add("selected");
+        }
+
+        button.addEventListener("click", function() {
+            gambitSelectedSoloSlot = slot;
+            renderSoloSlots();
+        });
+
+        container.appendChild(button);
+    }
+
+    updateSoloActions();
+}
+
+function updateSoloActions() {
+    const saved = gambitSelectedSoloSlot
+        ? readSoloSlot(gambitSelectedSoloSlot)
+        : null;
+
+    document.getElementById("solo-continue").disabled = !saved;
+
+    document.getElementById("solo-status").textContent =
+        gambitSelectedSoloSlot
+            ? saved
+                ? "Slot " + gambitSelectedSoloSlot +
+                  " has an adventure record."
+                : "Slot " + gambitSelectedSoloSlot + " is empty."
+            : "Select a save slot to continue.";
+}
+
+document.getElementById("solo-continue").addEventListener("click", function() {
+    if (!gambitSelectedSoloSlot) return;
+
+    const saved = readSoloSlot(gambitSelectedSoloSlot);
+    if (!saved) {
+        updateSoloActions();
+        return;
+    }
+
+    // The engine does not yet expose a gameplay restore function.
+    document.getElementById("solo-status").textContent =
+        "This slot is recorded, but gameplay restoration is not connected yet.";
+    console.warn("Solo load requested for slot", gambitSelectedSoloSlot);
+});
+
+document.getElementById("solo-new").addEventListener("click", function() {
+    if (!gambitSelectedSoloSlot) {
+        document.getElementById("solo-status").textContent =
+            "Select one of the six slots first.";
+        return;
+    }
+
+    const previous = readSoloSlot(gambitSelectedSoloSlot);
+    if (previous && !window.confirm(
+        "Start a new adventure in Slot " + gambitSelectedSoloSlot +
+        "? Its existing slot record will be replaced."
+    )) {
+        return;
+    }
+
+    const record = {
+        slot: gambitSelectedSoloSlot,
+        createdAt: new Date().toISOString(),
+        status: "started"
+    };
+
+    try {
+        localStorage.setItem(
+            soloSlotKey(gambitSelectedSoloSlot),
+            JSON.stringify(record)
+        );
+    } catch (error) {
+        document.getElementById("solo-status").textContent =
+            "Could not store this slot in browser storage.";
+        console.error("Solo slot storage error:", error);
+        return;
+    }
+
+    // Remember the selected slot for this browser session only.
+    window.gambitActiveSoloSlot = gambitSelectedSoloSlot;
+    startGambitGame();
+});
+
+// GAMBIT SETTINGS
+const GAMBIT_SETTINGS_KEY = "gambit_settings_v1";
+
+function loadGambitSettings() {
+    let settings = {};
+    try {
+        settings = JSON.parse(
+            localStorage.getItem(GAMBIT_SETTINGS_KEY) || "{}"
+        ) || {};
+    } catch (error) {
+        console.warn("Settings could not be read:", error);
+    }
+
+    const defaults = {
+        quality: "medium",
+        resolution: "auto",
+        volume: 80,
+        mouse: 50,
+        camera: 50
+    };
+
+    Object.keys(defaults).forEach(function(key) {
+        const element = document.getElementById("setting-" + key);
+        if (element) {
+            element.value = settings[key] ?? defaults[key];
+        }
+    });
+}
+
+function saveGambitSettings() {
+    const settings = {
+        quality: document.getElementById("setting-quality").value,
+        resolution: document.getElementById("setting-resolution").value,
+        volume: Number(document.getElementById("setting-volume").value),
+        mouse: Number(document.getElementById("setting-mouse").value),
+        camera: Number(document.getElementById("setting-camera").value)
+    };
+
+    try {
+        localStorage.setItem(GAMBIT_SETTINGS_KEY, JSON.stringify(settings));
+        document.getElementById("settings-status").textContent =
+            "Settings saved on this device.";
+    } catch (error) {
+        document.getElementById("settings-status").textContent =
+            "Could not save settings.";
+        console.error("Settings storage error:", error);
+    }
+}
+
+document.getElementById("settings").addEventListener("click", function() {
+    loadGambitSettings();
+    showMenuPanel("settings-panel");
+});
+
+document.getElementById("settings-back").addEventListener("click", function() {
+    saveGambitSettings();
+    showMenuPanel("main-menu");
+});
+
+[
+    "setting-quality", "setting-resolution", "setting-volume",
+    "setting-mouse", "setting-camera"
+].forEach(function(id) {
+    document.getElementById(id).addEventListener("change", saveGambitSettings);
 });
 
 
@@ -384,7 +1068,9 @@ function updateGambitRoomDisplay(code, region) {
     panel.style.display = code ? "block" : "none";
 }
 
-document.getElementById("gambit-copy-code").addEventListener("click", function() {
+const gambitCopyButton = document.getElementById("gambit-copy-code");
+if (gambitCopyButton) {
+gambitCopyButton.addEventListener("click", function() {
     if (!gambitRoomCode) return;
     if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(gambitRoomCode)
@@ -394,6 +1080,7 @@ document.getElementById("gambit-copy-code").addEventListener("click", function()
         this.textContent = gambitRoomCode;
     }
 });
+}
 
 function setNetworkStatus(mode, message) {
     const id = mode === "lan" ? "lan-status" : "online-status";
@@ -563,28 +1250,237 @@ function leaveGambitRoom() {
     }
 }
 
-// Persistent leave button: available in menus and during gameplay.
-const leaveButton = document.createElement("button");
-leaveButton.id = "gambit-leave-session";
-leaveButton.textContent = "LEAVE SESSION";
-leaveButton.style.cssText =
-    "display:none;position:fixed;right:18px;bottom:18px;z-index:99999;" +
-    "padding:12px 18px;background:#8b2020;color:white;border:2px solid #e0a0a0;" +
-    "border-radius:6px;font-weight:bold;cursor:pointer;";
-leaveButton.addEventListener("click", leaveGambitRoom);
-document.body.appendChild(leaveButton);
+
+// GAMBIT in-game hamburger menu.
+const gambitHamburger = document.getElementById("gambit-hamburger");
+const gambitMenuPanel = document.getElementById("gambit-menu-panel");
 
 function setLeaveButtonVisible(visible) {
-    leaveButton.style.display = visible ? "block" : "none";
+    gambitHamburger.style.display = visible ? "flex" : "none";
 }
 
-document.getElementById("fullscreen").addEventListener("click", function() {
-    var canvas = document.getElementById("canvas");
+function closeGambitGameMenu() {
+    gambitMenuPanel.classList.remove("open");
+    gambitHamburger.setAttribute("aria-expanded", "false");
+}
 
-    if (canvas.requestFullscreen) {
-        canvas.requestFullscreen();
-    }
+gambitHamburger.addEventListener("click", function() {
+    const isOpen = gambitMenuPanel.classList.toggle("open");
+    gambitHamburger.setAttribute("aria-expanded", String(isOpen));
 });
+
+document.getElementById("gambit-resume").addEventListener("click", function() {
+    closeGambitGameMenu();
+    if (Module.canvas) Module.canvas.focus();
+});
+
+document.getElementById("gambit-fullscreen").addEventListener("click", function() {
+    const target = document.getElementById("game");
+
+    if (!document.fullscreenElement && target.requestFullscreen) {
+        target.requestFullscreen().catch(error => console.error(error));
+    } else if (document.exitFullscreen) {
+        document.exitFullscreen();
+    }
+    closeGambitGameMenu();
+});
+
+document.getElementById("gambit-menu-leave").addEventListener("click", function() {
+    closeGambitGameMenu();
+    leaveGambitRoom();
+});
+
+
+// GAMBIT ASSET VIEWER
+// Uses Three.js from a free CDN; this viewer is separate from the game renderer.
+let gambitAssetViewer = null;
+let gambitAssetViewerLoading = false;
+
+function stopGambitAssetViewer() {
+    if (gambitAssetViewer && gambitAssetViewer.renderer) {
+        gambitAssetViewer.renderer.setAnimationLoop(null);
+    }
+}
+
+async function startGambitAssetViewer() {
+    const status = document.getElementById("asset-viewer-status");
+    const loading = document.getElementById("asset-viewer-loading");
+    const canvas = document.getElementById("asset-viewer-canvas");
+
+    if (gambitAssetViewer && gambitAssetViewer.renderer) {
+        gambitAssetViewer.renderer.setAnimationLoop(() => {
+            gambitAssetViewer.renderer.render(
+                gambitAssetViewer.scene, gambitAssetViewer.camera
+            );
+        });
+        return;
+    }
+    if (gambitAssetViewerLoading) return;
+
+    gambitAssetViewerLoading = true;
+    loading.style.display = "grid";
+    loading.textContent = "Loading Three.js and Eldoria model...";
+    status.textContent = "Loading 3D libraries...";
+
+    try {
+        const base = "https://cdn.jsdelivr.net/npm/three@0.180.0";
+        const [THREE, loaderModule] = await Promise.all([
+            import(base + "/build/three.module.js"),
+            import(base + "/examples/jsm/loaders/GLTFLoader.js")
+        ]);
+
+        const renderer = new THREE.WebGLRenderer({
+            canvas,
+            antialias: true,
+            alpha: false
+        });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.setClearColor(0x090a18, 1);
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x090a18);
+
+        const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100000);
+        const ambient = new THREE.HemisphereLight(0xcbd6ff, 0x252033, 2.0);
+        scene.add(ambient);
+
+        const keyLight = new THREE.DirectionalLight(0xffffff, 2.5);
+        keyLight.position.set(300, 500, 250);
+        scene.add(keyLight);
+
+        const fillLight = new THREE.DirectionalLight(0x718cff, 1.0);
+        fillLight.position.set(-300, 150, -250);
+        scene.add(fillLight);
+
+        const viewer = {
+            THREE, renderer, scene, camera,
+            target: new THREE.Vector3(),
+            radius: 500,
+            theta: Math.PI / 4,
+            phi: Math.PI / 3,
+            model: null
+        };
+        gambitAssetViewer = viewer;
+
+        const resize = () => {
+            const rect = canvas.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            renderer.setSize(rect.width, rect.height, false);
+            camera.aspect = rect.width / rect.height;
+            camera.updateProjectionMatrix();
+        };
+        new ResizeObserver(resize).observe(canvas);
+        resize();
+
+        const updateCamera = () => {
+            viewer.phi = Math.max(0.08, Math.min(Math.PI - 0.08, viewer.phi));
+            camera.position.set(
+                viewer.target.x + viewer.radius * Math.sin(viewer.phi) * Math.sin(viewer.theta),
+                viewer.target.y + viewer.radius * Math.cos(viewer.phi),
+                viewer.target.z + viewer.radius * Math.sin(viewer.phi) * Math.cos(viewer.theta)
+            );
+            camera.lookAt(viewer.target);
+        };
+
+        let dragging = false;
+        let lastX = 0;
+        let lastY = 0;
+        canvas.addEventListener("pointerdown", event => {
+            dragging = true;
+            lastX = event.clientX;
+            lastY = event.clientY;
+            canvas.setPointerCapture(event.pointerId);
+        });
+        canvas.addEventListener("pointerup", () => dragging = false);
+        canvas.addEventListener("pointercancel", () => dragging = false);
+        canvas.addEventListener("pointermove", event => {
+            if (!dragging) return;
+            viewer.theta -= (event.clientX - lastX) * 0.008;
+            viewer.phi -= (event.clientY - lastY) * 0.008;
+            lastX = event.clientX;
+            lastY = event.clientY;
+            updateCamera();
+        });
+        canvas.addEventListener("wheel", event => {
+            event.preventDefault();
+            viewer.radius *= event.deltaY > 0 ? 1.12 : 0.89;
+            viewer.radius = Math.max(2, Math.min(100000, viewer.radius));
+            updateCamera();
+        }, { passive: false });
+
+        status.textContent = "Loading Eldoria GLB model...";
+        const loader = new loaderModule.GLTFLoader();
+        const gltf = await loader.loadAsync(
+            "/Assets/Generated/Eldoria_AssetForge.glb"
+        );
+
+        const model = gltf.scene;
+        scene.add(model);
+        viewer.model = model;
+
+        const bounds = new THREE.Box3().setFromObject(model);
+        const size = bounds.getSize(new THREE.Vector3());
+        const center = bounds.getCenter(new THREE.Vector3());
+        model.position.sub(center);
+        viewer.target.set(0, 0, 0);
+
+        const maxDimension = Math.max(size.x, size.y, size.z, 1);
+        viewer.radius = maxDimension * 1.65;
+        camera.near = Math.max(0.01, maxDimension / 10000);
+        camera.far = maxDimension * 100;
+        camera.updateProjectionMatrix();
+        updateCamera();
+
+        let meshes = 0;
+        let triangles = 0;
+        const materials = new Set();
+        let animations = gltf.animations ? gltf.animations.length : 0;
+
+        model.traverse(object => {
+            if (!object.isMesh) return;
+            meshes++;
+            if (object.material) {
+                for (const material of Array.isArray(object.material)
+                    ? object.material : [object.material]) {
+                    materials.add(material);
+                }
+            }
+            if (object.geometry) {
+                const geometry = object.geometry;
+                const count = geometry.index
+                    ? geometry.index.count
+                    : (geometry.attributes.position
+                        ? geometry.attributes.position.count : 0);
+                triangles += Math.floor(count / 3);
+            }
+        });
+
+        document.getElementById("asset-stat-meshes").textContent = meshes.toLocaleString();
+        document.getElementById("asset-stat-materials").textContent = materials.size.toLocaleString();
+        document.getElementById("asset-stat-triangles").textContent = triangles.toLocaleString();
+        document.getElementById("asset-stat-animations").textContent = animations.toLocaleString();
+        document.getElementById("asset-viewer-dimensions").textContent =
+            "Dimensions: " + size.x.toFixed(1) + " × " +
+            size.y.toFixed(1) + " × " + size.z.toFixed(1) + " model units";
+
+        status.textContent = "Eldoria model loaded successfully.";
+        loading.style.display = "none";
+
+        renderer.setAnimationLoop(() => renderer.render(scene, camera));
+    } catch (error) {
+        console.error("GAMBIT Asset Viewer error:", error);
+        status.textContent =
+            "Could not load the 3D viewer or model. Check the server, internet connection, and browser WebGL support.";
+        loading.textContent = "Asset Viewer unavailable — see status below.";
+        loading.style.display = "grid";
+        gambitAssetViewer = null;
+    } finally {
+        gambitAssetViewerLoading = false;
+    }
+}
+
+
 </script>
 
 {{{ SCRIPT }}}

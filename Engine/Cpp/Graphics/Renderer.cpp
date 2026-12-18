@@ -388,10 +388,18 @@ bool Renderer::initialize(const char* title, int width, int height) {
 void Renderer::drawModel(const RenderModel& model, const float* modelMatrix) {
     if (!model.buffer || model.vertexCount <= 0) return;
 
+    cameraDistance = std::max(
+        worldRadius * 0.25f,
+        std::min(cameraDistance, worldRadius * 4.0f)
+    );
+
+    float horizontalDistance = cameraDistance * std::cos(cameraPitch);
+
     float eye[3] = {
-        playerX + worldRadius * 0.85f,
-        worldFloor + worldRadius * 0.75f,
-        playerZ + worldRadius * 0.85f
+        playerX + horizontalDistance * std::sin(cameraYaw),
+        worldFloor + worldRadius * 0.08f +
+            cameraDistance * std::sin(cameraPitch),
+        playerZ + horizontalDistance * std::cos(cameraYaw)
     };
 
     float target[3] = {
@@ -547,9 +555,55 @@ bool Renderer::processEvents() {
             running = false;
         }
 
-        if (event.type == SDL_KEYDOWN &&
-            event.key.keysym.sym == SDLK_ESCAPE) {
-            running = false;
+        if (event.type == SDL_KEYDOWN) {
+            switch (event.key.keysym.sym) {
+                case SDLK_ESCAPE:
+                    running = false;
+                    break;
+                case SDLK_q:
+                    cameraYaw -= 0.08f;
+                    break;
+                case SDLK_e:
+                    cameraYaw += 0.08f;
+                    break;
+                case SDLK_UP:
+                    cameraPitch = std::min(cameraPitch + 0.06f, 1.35f);
+                    break;
+                case SDLK_DOWN:
+                    cameraPitch = std::max(cameraPitch - 0.06f, 0.12f);
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        if (event.type == SDL_MOUSEBUTTONDOWN &&
+            event.button.button == SDL_BUTTON_RIGHT) {
+            cameraDragging = true;
+        }
+
+        if (event.type == SDL_MOUSEBUTTONUP &&
+            event.button.button == SDL_BUTTON_RIGHT) {
+            cameraDragging = false;
+        }
+
+        if (event.type == SDL_MOUSEMOTION && cameraDragging) {
+            cameraYaw -= static_cast<float>(event.motion.xrel) * 0.006f;
+            cameraPitch += static_cast<float>(event.motion.yrel) * 0.006f;
+            cameraPitch = std::max(0.12f, std::min(cameraPitch, 1.35f));
+        }
+
+        if (event.type == SDL_MOUSEWHEEL) {
+            float direction = static_cast<float>(event.wheel.y);
+            if (event.wheel.direction == SDL_MOUSEWHEEL_FLIPPED) {
+                direction = -direction;
+            }
+
+            cameraDistance -= direction * worldRadius * 0.08f;
+            cameraDistance = std::max(
+                worldRadius * 0.25f,
+                std::min(cameraDistance, worldRadius * 4.0f)
+            );
         }
     }
 

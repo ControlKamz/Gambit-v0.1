@@ -78,6 +78,65 @@ html, body {
     letter-spacing: 0.12em;
 }
 
+
+.menu, .network-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-top: 38px;
+    width: min(340px, 90vw);
+}
+
+.network-panel {
+    display: none;
+}
+
+.network-panel h2 {
+    letter-spacing: 0.12em;
+    font-size: 19px;
+}
+
+.network-panel p {
+    color: #aab8cc;
+    font-size: 13px;
+}
+
+.menu-button {
+    width: 100%;
+    padding: 15px 20px;
+    border: 1px solid #9eabc2;
+    background: #17253a;
+    color: white;
+    font-weight: bold;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+}
+
+.menu-button:hover:enabled {
+    background: #304966;
+}
+
+.menu-button:disabled {
+    opacity: 0.45;
+    cursor: wait;
+}
+
+.network-panel input {
+    width: 100%;
+    padding: 14px;
+    background: #101827;
+    color: white;
+    border: 1px solid #8294ad;
+    text-align: center;
+    font-size: 16px;
+    letter-spacing: 0.15em;
+}
+
+.back-menu {
+    background: #303746;
+}
+
 #game {
     display: none;
     position: fixed;
@@ -117,21 +176,293 @@ html, body {
 
 #error h1 { letter-spacing: 0.2em; }
 #error p { color: #aab5c8; }
+
+/* GAMBIT IN-GAME HAMBURGER MENU */
+#gambit-game-menu {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    z-index: 20000;
+}
+
+#gambit-hamburger {
+    display: none;
+    width: 54px;
+    height: 48px;
+    padding: 10px;
+    border: 1px solid rgba(160,120,255,.7);
+    border-radius: 9px;
+    background: linear-gradient(135deg, #bd204b, #3158df 55%, #8735d5);
+    box-shadow: 0 0 18px rgba(105,55,255,.45);
+    cursor: pointer;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+}
+
+#gambit-hamburger span {
+    display: block;
+    height: 3px;
+    width: 100%;
+    border-radius: 4px;
+    background: white;
+    box-shadow: 0 0 7px rgba(255,255,255,.65);
+}
+
+#gambit-menu-panel {
+    display: none;
+    width: min(290px, calc(100vw - 36px));
+    margin-top: 12px;
+    padding: 24px 18px;
+    border: 1px solid rgba(155,115,255,.55);
+    border-radius: 14px;
+    background:
+        radial-gradient(circle at 0% 0%, rgba(220,30,75,.25), transparent 48%),
+        radial-gradient(circle at 100% 100%, rgba(70,65,255,.3), transparent 50%),
+        rgba(10,8,28,.96);
+    box-shadow: 0 0 30px rgba(90,45,255,.35);
+    backdrop-filter: blur(15px);
+}
+
+#gambit-menu-panel.open {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.gambit-menu-title {
+    text-align: center;
+    font-size: 29px;
+    font-weight: 900;
+    letter-spacing: 5px;
+    color: white;
+    text-shadow: 0 0 12px #d22b70, 0 0 22px #654cff;
+}
+
+.gambit-menu-subtitle {
+    text-align: center;
+    color: #b9a6ff;
+    font-size: 10px;
+    letter-spacing: 4px;
+    margin-bottom: 12px;
+}
+
+#gambit-menu-panel button {
+    width: 100%;
+    padding: 14px 10px;
+    color: white;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    border: 1px solid rgba(255,255,255,.3);
+    border-radius: 7px;
+    background: linear-gradient(105deg, #bd204b, #3158df 55%, #8735d5);
+    cursor: pointer;
+}
+
+#gambit-menu-panel button:hover {
+    filter: brightness(1.3);
+    box-shadow: 0 0 15px rgba(100,90,255,.55);
+}
+
+
+/* GAMBIT KEEP MENU BUTTON COLOURS ON HOVER */
+#main-menu button:hover,
+#main-menu button:focus,
+#main-menu button:active {
+    color: inherit !important;
+    background-image: inherit !important;
+    background-color: inherit !important;
+    filter: brightness(1.12) !important;
+    outline-color: currentColor;
+}
+
+#main-menu button {
+    transition: filter 0.18s ease, transform 0.18s ease;
+}
+
+#main-menu button:hover {
+    transform: translateY(-2px);
+}
 </style>
-</head>
+
+<style>
+/* GAMBIT RED BLUE PURPLE MENU THEME */
+
+#launch {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 12% 20%, rgba(255, 25, 65, .28), transparent 42%),
+        radial-gradient(ellipse at 85% 18%, rgba(30, 95, 255, .32), transparent 42%),
+        radial-gradient(ellipse at 55% 100%, rgba(155, 35, 255, .35), transparent 48%),
+        linear-gradient(135deg, #090817, #11102c 48%, #210b2c);
+}
+
+#launch::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        linear-gradient(115deg, transparent 30%, rgba(255,255,255,.035), transparent 70%);
+}
+
+#main-menu {
+    position: relative;
+    z-index: 1;
+    background: rgba(9, 8, 25, .58);
+    border: 1px solid rgba(150, 105, 255, .35);
+    border-radius: 20px;
+    padding: 35px;
+    box-shadow:
+        0 0 35px rgba(100, 35, 255, .18),
+        0 0 70px rgba(20, 90, 255, .12),
+        inset 0 0 25px rgba(255, 255, 255, .025);
+    backdrop-filter: blur(14px);
+}
+
+#main-menu h1,
+#main-menu h2 {
+    color: #fff;
+    text-shadow:
+        0 0 10px rgba(255, 45, 85, .65),
+        0 0 24px rgba(90, 75, 255, .7);
+}
+
+#main-menu button {
+    min-width: 190px;
+    padding: 14px 25px;
+    margin: 7px;
+    color: white;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border: 1px solid rgba(255,255,255,.35);
+    border-radius: 9px;
+    background: linear-gradient(110deg, #c51d48, #3158df 52%, #8735d5);
+    box-shadow:
+        0 0 12px rgba(65, 85, 255, .3),
+        0 0 20px rgba(190, 35, 100, .2);
+    transition: transform .2s ease, filter .2s ease, box-shadow .2s ease;
+    cursor: pointer;
+}
+
+#main-menu button:hover {
+    transform: translateY(-3px) scale(1.025);
+    filter: brightness(1.25);
+    box-shadow:
+        0 0 18px rgba(50, 110, 255, .65),
+        0 0 30px rgba(190, 35, 150, .45);
+}
+
+#main-menu button:active {
+    transform: scale(.97);
+}
+
+#multiplayer-panel,
+#lan-panel {
+    background:
+        radial-gradient(circle at 10% 10%, rgba(220, 30, 75, .18), transparent 40%),
+        radial-gradient(circle at 90% 90%, rgba(70, 60, 255, .2), transparent 45%),
+        linear-gradient(135deg, #100c25, #171039);
+    color: white;
+}
+
+@media (max-width: 600px) {
+    #main-menu {
+        width: calc(100% - 30px);
+        padding: 20px 10px;
+    }
+
+    #main-menu button {
+        width: 90%;
+        margin: 6px auto;
+    }
+}
+</style>
+\n</head>
 
 <body>
 
 <div id="launch">
     <div class="brand">GAMBIT</div>
     <div class="tagline">ENTER THE WORLD</div>
-    <button id="play" disabled>LOADING...</button>
+    <div id="main-menu" class="menu">
+        <button id="play" class="menu-button" disabled>LOADING...</button>
+        <button id="multiplayer" class="menu-button">MULTIPLAYER</button>
+        <button id="lan" class="menu-button">LAN</button>
+    </div>
+
+    <div id="multiplayer-panel" class="network-panel">
+        <h2>ONLINE MULTIPLAYER</h2>
+        <p>Create an online room or join a friend's room.</p>
+        <button id="online-host" class="menu-button">HOST ONLINE ROOM</button>
+        <input id="online-code" placeholder="Enter room code" maxlength="12">
+        <button id="online-join" class="menu-button">JOIN ONLINE ROOM</button>
+        <button class="menu-button back-menu">BACK</button>
+        <p id="online-status"></p>
+    </div>
+
+    <div id="lan-panel" class="network-panel">
+        <h2>LOCAL NETWORK</h2>
+        <p>Play with someone connected to your local network.</p>
+        <button id="lan-host" class="menu-button">HOST LAN GAME</button>
+        <input id="lan-code" placeholder="Enter room code" maxlength="12">
+        <button id="lan-join" class="menu-button">JOIN LAN GAME</button>
+        <button class="menu-button back-menu">BACK</button>
+        <p id="lan-status"></p>
+    </div>
+
     <div id="loading">Preparing your adventure</div>
 </div>
 
 <div id="game">
+<div id="gambit-game-menu">
+    <button id="gambit-hamburger" aria-label="Open game menu"
+        aria-expanded="false">
+        <span></span><span></span><span></span>
+    </button>
+
+    <div id="gambit-menu-panel">
+        <div class="gambit-menu-title">GAMBIT</div>
+        <div class="gambit-menu-subtitle">GAME MENU</div>
+        <button id="gambit-resume">RESUME GAME</button>
+        <button id="gambit-fullscreen">FULLSCREEN</button>
+        <button id="gambit-menu-leave">LEAVE SESSION</button>
+    </div>
+</div>
+
+<div id="gambit-room-display" style="
+    display:none;
+    position:fixed;
+    left:18px;
+    bottom:18px;
+    z-index:10000;
+    background:rgba(10,15,25,0.92);
+    color:#ffffff;
+    border:1px solid #b99a55;
+    border-radius:9px;
+    padding:12px 16px;
+    font-family:Arial,sans-serif;
+    min-width:190px;
+    box-shadow:0 4px 18px rgba(0,0,0,0.45);
+">
+    <div style="font-size:11px;color:#c5ad76;letter-spacing:2px;">
+        GAMBIT MULTIPLAYER
+    </div>
+    <div style="font-size:13px;margin-top:7px;">ROOM CODE</div>
+    <div id="gambit-visible-code" style="
+        font-size:27px;
+        font-weight:bold;
+        letter-spacing:5px;
+        margin:3px 0 7px;
+    ">------</div>
+    <div id="gambit-visible-region" style="font-size:11px;color:#b8c2d3;">
+        Connecting...
+    </div>
+</div>
+
     <canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
-    <button id="fullscreen">FULLSCREEN</button>
 </div>
 
 <div id="error">
@@ -166,6 +497,7 @@ var Module = {
         document.getElementById("play").textContent = "PLAY";
         document.getElementById("loading").textContent = "Ready";
         window.gambitReady = true;
+        if (gambitStartWhenReady) startGambitGame();
     },
 
     onAbort: function(what) {
@@ -174,35 +506,316 @@ var Module = {
     }
 };
 
-function showGambitError() {
-    document.getElementById("launch").style.display = "none";
-    document.getElementById("game").style.display = "none";
-    document.getElementById("error").style.display = "flex";
-}
 
-document.getElementById("play").addEventListener("click", function() {
-    if (!window.gambitReady) return;
+let gambitGameStarted = false;
+let gambitStartWhenReady = false;
 
-    this.disabled = true;
+function startGambitGame() {
+    if (gambitGameStarted) {
+        document.getElementById("launch").style.display = "none";
+        document.getElementById("game").style.display = "block";
+        setLeaveButtonVisible(true);
+        if (Module.canvas) Module.canvas.focus();
+        return;
+    }
+
+    if (!window.gambitReady) {
+        gambitStartWhenReady = true;
+        document.getElementById("loading").textContent =
+            "Preparing multiplayer game...";
+        return;
+    }
+
+    gambitGameStarted = true;
+    gambitStartWhenReady = false;
+
     document.getElementById("launch").style.display = "none";
     document.getElementById("game").style.display = "block";
+    setLeaveButtonVisible(true);
 
     try {
         Module.callMain([]);
         Module.canvas.focus();
     } catch (error) {
         console.error("GAMBIT startup error:", error);
+        gambitGameStarted = false;
         showGambitError();
     }
+}
+
+function showGambitError() {
+    document.getElementById("launch").style.display = "none";
+    document.getElementById("game").style.display = "none";
+    document.getElementById("error").style.display = "flex";
+}
+
+function showMenuPanel(panelId) {
+    document.getElementById("main-menu").style.display = "none";
+    document.getElementById("multiplayer-panel").style.display = "none";
+    document.getElementById("lan-panel").style.display = "none";
+    document.getElementById(panelId).style.display = "flex";
+}
+
+function returnToMainMenu() {
+    if (typeof closeGambitGameMenu === "function") closeGambitGameMenu();
+    document.getElementById("game").style.display = "none";
+    document.getElementById("launch").style.display = "flex";
+    document.getElementById("multiplayer-panel").style.display = "none";
+    document.getElementById("lan-panel").style.display = "none";
+    document.getElementById("main-menu").style.display = "flex";
+    setLeaveButtonVisible(false);
+}
+
+document.getElementById("play").addEventListener("click", function() {
+    startGambitGame();
 });
 
-document.getElementById("fullscreen").addEventListener("click", function() {
-    var canvas = document.getElementById("canvas");
+document.getElementById("multiplayer").addEventListener("click", function() {
+    showMenuPanel("multiplayer-panel");
+});
 
-    if (canvas.requestFullscreen) {
-        canvas.requestFullscreen();
+document.getElementById("lan").addEventListener("click", function() {
+    showMenuPanel("lan-panel");
+});
+
+document.querySelectorAll(".back-menu").forEach(function(button) {
+    button.addEventListener("click", returnToMainMenu);
+});
+
+
+// GAMBIT room connection
+let gambitSocket = null;
+let gambitRoomMode = null;
+let gambitRoomCode = null;
+let gambitPendingAction = null;
+
+function updateGambitRoomDisplay(code, region) {
+    const panel = document.getElementById("gambit-room-display");
+    document.getElementById("gambit-visible-code").textContent = code || "------";
+    document.getElementById("gambit-visible-region").textContent =
+        "Region: " + (region || "Unknown");
+    panel.style.display = code ? "block" : "none";
+}
+
+document.getElementById("gambit-copy-code").addEventListener("click", function() {
+    if (!gambitRoomCode) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(gambitRoomCode)
+            .then(() => this.textContent = "COPIED!")
+            .catch(() => this.textContent = gambitRoomCode);
+    } else {
+        this.textContent = gambitRoomCode;
     }
 });
+
+function setNetworkStatus(mode, message) {
+    const id = mode === "lan" ? "lan-status" : "online-status";
+    document.getElementById(id).textContent = message;
+}
+
+function connectGambitRoom(mode, action, code) {
+    if (gambitSocket && gambitSocket.readyState === WebSocket.OPEN) {
+        setNetworkStatus(mode, "Already connected to a room. Leave or refresh to reconnect.");
+        return;
+    }
+
+    const protocol = location.protocol === "https:" ? "wss:" : "ws:";
+    const socketURL = protocol + "//" + location.host + "/ws";
+
+    gambitRoomMode = mode;
+    gambitPendingAction = { type: action, code: code };
+
+    setNetworkStatus(mode, "Connecting to GAMBIT server...");
+
+    const socket = new WebSocket(socketURL);
+    gambitSocket = socket;
+
+    socket.onopen = function() {
+        if (gambitSocket !== socket) return;
+        socket.send(JSON.stringify(gambitPendingAction));
+    };
+
+    socket.onmessage = function(event) {
+        if (gambitSocket !== socket) return;
+
+        let data;
+        try {
+            data = JSON.parse(event.data);
+        } catch (error) {
+            setNetworkStatus(mode, "Invalid server response.");
+            return;
+        }
+
+        if (data.type === "created" || data.type === "joined") {
+            gambitRoomCode = data.code;
+            updateGambitRoomDisplay(data.code, data.region);
+            setLeaveButtonVisible(true);
+
+            const role = data.type === "created" ? "HOSTING" : "JOINED";
+            const region = data.region || "Unknown";
+
+            setNetworkStatus(
+                mode,
+                role + " ROOM " + data.code +
+                " | Region: " + region +
+                " | Share this code with your friends."
+            );
+
+            console.log("GAMBIT room ready:", data);
+            // Automatically enter the game after successfully hosting or joining.
+            startGambitGame();
+        } else if (data.type === "peer_joined") {
+            setNetworkStatus(
+                mode,
+                "Room " + gambitRoomCode + " — a player joined (" + data.peer_id + ")."
+            );
+        } else if (data.type === "peer_left") {
+            setNetworkStatus(
+                mode,
+                "A player disconnected from room " + gambitRoomCode + "."
+            );
+        } else if (data.type === "host_left") {
+            setNetworkStatus(mode, "The host ended the session.");
+            gambitRoomCode = null;
+            if (gambitSocket === socket) gambitSocket = null;
+            socket.close();
+            updateGambitRoomDisplay("", "");
+            setLeaveButtonVisible(false);
+            returnToMainMenu();
+        } else if (data.type === "left") {
+            gambitRoomCode = null;
+            updateGambitRoomDisplay("", "");
+            setLeaveButtonVisible(false);
+            socket.close();
+            returnToMainMenu();
+        } else if (data.type === "error") {
+            setNetworkStatus(mode, "Error: " + data.message);
+        } else if (data.type === "signal") {
+            // WebRTC signaling messages will be handled by the peer connection layer.
+            window.dispatchEvent(new CustomEvent("gambit-signal", { detail: data }));
+        }
+    };
+
+    socket.onerror = function() {
+        if (gambitSocket === socket) {
+            setNetworkStatus(
+                mode,
+                "Could not connect. Check that the GAMBIT server is running."
+            );
+        }
+    };
+
+    socket.onclose = function() {
+        if (gambitSocket === socket) {
+            gambitSocket = null;
+            gambitPendingAction = null;
+            gambitRoomCode = null;
+            updateGambitRoomDisplay("", "");
+            setLeaveButtonVisible(false);
+            setNetworkStatus(mode, "Disconnected from the GAMBIT server.");
+        }
+    };
+}
+
+document.getElementById("online-host").addEventListener("click", function() {
+    connectGambitRoom("online", "create", "");
+});
+
+document.getElementById("online-join").addEventListener("click", function() {
+    const code = document.getElementById("online-code").value.trim().toUpperCase();
+
+    if (!code) {
+        setNetworkStatus("online", "Enter your friend's room code first.");
+        return;
+    }
+
+    connectGambitRoom("online", "join", code);
+});
+
+document.getElementById("lan-host").addEventListener("click", function() {
+    connectGambitRoom("lan", "create", "");
+});
+
+document.getElementById("lan-join").addEventListener("click", function() {
+    const code = document.getElementById("lan-code").value.trim().toUpperCase();
+
+    if (!code) {
+        setNetworkStatus("lan", "Enter your friend's LAN room code first.");
+        return;
+    }
+
+    connectGambitRoom("lan", "join", code);
+});
+
+
+// Leave the current multiplayer/LAN session.
+function leaveGambitRoom() {
+    const socket = gambitSocket;
+    const mode = gambitRoomMode || "online";
+
+    setLeaveButtonVisible(false);
+
+    // Solo mode: no server room is involved.
+    if (!socket) {
+        gambitRoomCode = null;
+        updateGambitRoomDisplay("", "");
+        returnToMainMenu();
+        return;
+    }
+
+    setNetworkStatus(mode, "Leaving session...");
+
+    if (socket.readyState === WebSocket.OPEN) {
+        socket.send(JSON.stringify({ type: "leave" }));
+    } else {
+        gambitSocket = null;
+        gambitRoomCode = null;
+        updateGambitRoomDisplay("", "");
+        socket.close();
+        returnToMainMenu();
+    }
+}
+
+
+// GAMBIT in-game hamburger menu.
+const gambitHamburger = document.getElementById("gambit-hamburger");
+const gambitMenuPanel = document.getElementById("gambit-menu-panel");
+
+function setLeaveButtonVisible(visible) {
+    gambitHamburger.style.display = visible ? "flex" : "none";
+}
+
+function closeGambitGameMenu() {
+    gambitMenuPanel.classList.remove("open");
+    gambitHamburger.setAttribute("aria-expanded", "false");
+}
+
+gambitHamburger.addEventListener("click", function() {
+    const isOpen = gambitMenuPanel.classList.toggle("open");
+    gambitHamburger.setAttribute("aria-expanded", String(isOpen));
+});
+
+document.getElementById("gambit-resume").addEventListener("click", function() {
+    closeGambitGameMenu();
+    if (Module.canvas) Module.canvas.focus();
+});
+
+document.getElementById("gambit-fullscreen").addEventListener("click", function() {
+    const target = document.getElementById("game");
+
+    if (!document.fullscreenElement && target.requestFullscreen) {
+        target.requestFullscreen().catch(error => console.error(error));
+    } else if (document.exitFullscreen) {
+        document.exitFullscreen();
+    }
+    closeGambitGameMenu();
+});
+
+document.getElementById("gambit-menu-leave").addEventListener("click", function() {
+    closeGambitGameMenu();
+    leaveGambitRoom();
+});
+
 </script>
 
 {{{ SCRIPT }}}

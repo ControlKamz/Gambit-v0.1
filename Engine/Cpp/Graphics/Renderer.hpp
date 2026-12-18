@@ -46,6 +46,12 @@ private:
     float worldCenterZ = 0.0f;
     float worldRadius = 15.0f;
     float worldFloor = 0.0f;
+
+    // Third-person camera controls
+    float cameraYaw = 0.785398f;
+    float cameraPitch = 0.615f;
+    float cameraDistance = 12.0f;
+    bool cameraDragging = false;
 };
 
 }

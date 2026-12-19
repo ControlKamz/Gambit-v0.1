@@ -320,12 +320,12 @@ bool Renderer::initialize(const char* title, int width, int height) {
     glDepthFunc(GL_LEQUAL);
     glDisable(GL_CULL_FACE);
 
-    if (!loadModel("Assets/Models/converted/map.gmesh", world)) {
+    if (!loadModel("Assets/Models/map.gmesh", world)) {
         std::cerr << "World map failed to load.\n";
         return false;
     }
 
-    if (!loadModel("Assets/Models/converted/player.gmesh", player)) {
+    if (!loadModel("Assets/Models/player.gmesh", player)) {
         std::cerr << "Player model failed to load.\n";
         return false;
     }
@@ -348,23 +348,30 @@ bool Renderer::initialize(const char* title, int width, int height) {
 
     playerX = worldCenterX;
     playerZ = worldCenterZ;
+    playerY = 0.0f;
+    verticalVelocity = 0.0f;
+    grounded = true;
+    gravity = worldRadius * 1.8f;
+    jumpVelocity = worldRadius * 0.75f;
+    lastFrameTicks = SDL_GetTicks();
 
     const char* npcFiles[] = {
-        "farmer_tomas.gmesh",
-        "town_guard.gmesh",
-        "innkeeper_bella.gmesh",
-        "blacksmith_bram.gmesh",
-        "scholar_oren.gmesh",
-        "royal_guard.gmesh",
-        "healer_lyra.gmesh",
-        "merchant_mara.gmesh",
-        "royal_councillor.gmesh",
-        "captain_elara_guard.gmesh",
-        "wandering_mage.gmesh",
-        "travelling_bard.gmesh",
-        "noble_heir_adrien.gmesh",
-        "royal_messenger.gmesh",
-        "village_child.gmesh"
+        "Royal_Guard.gmesh",
+        "Royal_Councillor.gmesh",
+        "Royal_Messenger.gmesh",
+        "Scholar_Oren.gmesh",
+        "Village_Elder.gmesh",
+        "Village_Merchant.gmesh",
+        "Blacksmith.gmesh",
+        "Healer.gmesh",
+        "Royal_Knight.gmesh",
+        "Forest_Ranger.gmesh",
+        "Travelling_Merchant.gmesh",
+        "Tavern_Keeper.gmesh",
+        "Frontier_Captain.gmesh",
+        "Ruins_Guardian.gmesh",
+        "Bandit_Leader.gmesh",
+        "Noble_Lady.gmesh"
     };
 
     for (const char* name : npcFiles) {
@@ -404,7 +411,7 @@ void Renderer::drawModel(const RenderModel& model, const float* modelMatrix) {
 
     float target[3] = {
         playerX,
-        worldFloor + worldRadius * 0.08f,
+        worldFloor + worldRadius * 0.08f + playerY,
         playerZ
     };
 
@@ -452,26 +459,84 @@ void Renderer::drawModel(const RenderModel& model, const float* modelMatrix) {
 void Renderer::render() {
     if (!window || !program) return;
 
+    // Calculate elapsed time and prevent large movement after pauses.
+    Uint32 now = SDL_GetTicks();
+    float deltaTime = lastFrameTicks == 0
+        ? 1.0f / 60.0f
+        : static_cast<float>(now - lastFrameTicks) / 1000.0f;
+    lastFrameTicks = now;
+    deltaTime = std::max(0.0f, std::min(deltaTime, 0.05f));
+
     const Uint8* keys = SDL_GetKeyboardState(nullptr);
 
-    float speed = worldRadius * 0.004f;
+    // Camera-relative movement.
+    float forwardInput = 0.0f;
+    float rightInput = 0.0f;
 
-    if (keys[SDL_SCANCODE_W] || keys[SDL_SCANCODE_UP]) {
-        playerZ -= speed;
+    if (keys[SDL_SCANCODE_W] || keys[SDL_SCANCODE_UP])
+        forwardInput += 1.0f;
+    if (keys[SDL_SCANCODE_S] || keys[SDL_SCANCODE_DOWN])
+        forwardInput -= 1.0f;
+    if (keys[SDL_SCANCODE_D] || keys[SDL_SCANCODE_RIGHT])
+        rightInput += 1.0f;
+    if (keys[SDL_SCANCODE_A] || keys[SDL_SCANCODE_LEFT])
+        rightInput -= 1.0f;
+
+    float inputLength = std::sqrt(
+        forwardInput * forwardInput + rightInput * rightInput
+    );
+
+    if (inputLength > 1.0f) {
+        forwardInput /= inputLength;
+        rightInput /= inputLength;
     }
 
-    if (keys[SDL_SCANCODE_S] || keys[SDL_SCANCODE_DOWN]) {
-        playerZ += speed;
+    float sinYaw = std::sin(cameraYaw);
+    float cosYaw = std::cos(cameraYaw);
+
+    float moveX = -sinYaw * forwardInput + cosYaw * rightInput;
+    float moveZ = -cosYaw * forwardInput - sinYaw * rightInput;
+
+    const bool sprinting = keys[SDL_SCANCODE_LSHIFT] ||
+                           keys[SDL_SCANCODE_RSHIFT];
+
+    float movementSpeed = worldRadius * 0.24f;
+    if (sprinting) movementSpeed *= 1.65f;
+
+    playerX += moveX * movementSpeed * deltaTime;
+    playerZ += moveZ * movementSpeed * deltaTime;
+
+    // Face the direction of travel.
+    if (inputLength > 0.001f) {
+        float targetYaw = std::atan2(moveX, moveZ);
+        float difference = targetYaw - playerYaw;
+
+        while (difference > 3.14159265f) difference -= 6.2831853f;
+        while (difference < -3.14159265f) difference += 6.2831853f;
+
+        float turnAmount = std::min(1.0f, deltaTime * 12.0f);
+        playerYaw += difference * turnAmount;
     }
 
-    if (keys[SDL_SCANCODE_A] || keys[SDL_SCANCODE_LEFT]) {
-        playerX -= speed;
+    // Jump and gravity.
+    if (jumpRequested && grounded) {
+        verticalVelocity = jumpVelocity;
+        grounded = false;
+    }
+    jumpRequested = false;
+
+    if (!grounded) {
+        verticalVelocity -= gravity * deltaTime;
+        playerY += verticalVelocity * deltaTime;
+
+        if (playerY <= 0.0f) {
+            playerY = 0.0f;
+            verticalVelocity = 0.0f;
+            grounded = true;
+        }
     }
 
-    if (keys[SDL_SCANCODE_D] || keys[SDL_SCANCODE_RIGHT]) {
-        playerX += speed;
-    }
-
+    // Keep the character inside the generated world.
     playerX = std::max(
         world.bounds[0] - worldRadius * 0.05f,
         std::min(playerX, world.bounds[3] + worldRadius * 0.05f)
@@ -504,12 +569,12 @@ void Renderer::render() {
     translation(
         translationMatrix,
         playerX,
-        worldFloor - player.bounds[1] * playerScale,
+        worldFloor + playerY - player.bounds[1] * playerScale,
         playerZ
     );
 
     scaleMatrix(scale, playerScale);
-    rotationY(rotation, 0.0f);
+    rotationY(rotation, playerYaw);
 
     multiply(translationMatrix, rotation, temporary);
     multiply(temporary, scale, modelMatrix);
@@ -559,6 +624,9 @@ bool Renderer::processEvents() {
             switch (event.key.keysym.sym) {
                 case SDLK_ESCAPE:
                     running = false;
+                    break;
+                case SDLK_SPACE:
+                    if (grounded) jumpRequested = true;
                     break;
                 case SDLK_q:
                     cameraYaw -= 0.08f;

@@ -52,6 +52,16 @@ private:
     float cameraPitch = 0.615f;
     float cameraDistance = 12.0f;
     bool cameraDragging = false;
+
+    // Frame-rate-independent third-person movement
+    float playerYaw = 0.0f;
+    float playerY = 0.0f;
+    float verticalVelocity = 0.0f;
+    float gravity = 0.0f;
+    float jumpVelocity = 0.0f;
+    bool grounded = true;
+    bool jumpRequested = false;
+    Uint32 lastFrameTicks = 0;
 };
 
 }
